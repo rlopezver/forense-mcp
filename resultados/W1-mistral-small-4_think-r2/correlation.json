@@ -1,0 +1,403 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Logon repetido de SYSTEM en un corto período de tiempo",
+      "findings": [
+        0,
+        1
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2135,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2178,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2207,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2217,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2234,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2243,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2110)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2135)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2178)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2207)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2217)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2234)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2243)",
+        "2026-10-22T10:46:51.171Z: Logon de SYSTEM (record_id 2252)",
+        "2026-10-22T10:46:51.171Z: Logon con credenciales explícitas para Font Driver Host\\UMFD-0 (record_id 2103)",
+        "2026-10-22T10:46:51.171Z: Logon con credenciales explícitas para Font Driver Host\\UMFD-1 (record_id 2104)"
+      ],
+      "assessment": "La actividad observada incluye múltiples logons de SYSTEM (logon type 5) en un corto período de tiempo, lo que podría ser normal durante la inicialización del sistema o indicar actividad anómala. Además, se registran logons con credenciales explícitas para Font Driver Host\\UMFD-0 y Font Driver Host\\UMFD-1, que son componentes legítimos de Windows relacionados con la gestión de fuentes y entornos virtualizados. Sin embargo, la repetición de logons de SYSTEM en un intervalo tan breve justifica una revisión adicional para descartar comportamientos inusuales.",
+      "confidence": "media"
+    },
+    {
+      "id": "I2",
+      "title": "Ejecución de procesos con nombres no estándar en Windows",
+      "findings": [
+        2
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2177,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:47:00.000Z: Creación de proceso 'dxgiadaptercache.exe' (record_id 2177)",
+        "2026-10-22T10:48:30.000Z: Creación de proceso 'whoami.exe /all' (record_id 2343)"
+      ],
+      "assessment": "La ejecución de 'dxgiadaptercache.exe' y 'whoami.exe /all' en procesos con nombres no estándar en Windows sugiere actividad sospechosa. 'dxgiadaptercache.exe' no es un ejecutable conocido en sistemas Windows estándar, lo que podría indicar la presencia de malware o software no autorizado. 'whoami.exe /all' es una herramienta legítima de diagnóstico de privilegios, pero su ejecución en este contexto merece atención, especialmente si se desconocen los argumentos completos utilizados.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I3",
+      "title": "Asignación repetida de privilegios especiales a SYSTEM",
+      "findings": [
+        3
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2108,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2121,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2124,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2131,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2136,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2152,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2153,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2172,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2184,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2200,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2214,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2218,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2221,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2245,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2253,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:47:00.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2108)",
+        "2026-10-22T10:47:05.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2121)",
+        "2026-10-22T10:47:10.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2124)",
+        "2026-10-22T10:47:15.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2131)",
+        "2026-10-22T10:47:20.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2136)",
+        "2026-10-22T10:47:25.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2152)",
+        "2026-10-22T10:47:30.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2153)",
+        "2026-10-22T10:47:35.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2172)",
+        "2026-10-22T10:47:40.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2179)",
+        "2026-10-22T10:47:45.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2184)",
+        "2026-10-22T10:47:50.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2200)",
+        "2026-10-22T10:48:00.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2214)",
+        "2026-10-22T10:48:05.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2218)",
+        "2026-10-22T10:48:10.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2221)",
+        "2026-10-22T10:48:15.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2245)",
+        "2026-10-22T10:48:20.000Z: Asignación de privilegios especiales a SYSTEM (record_id 2253)"
+      ],
+      "assessment": "La asignación repetida de privilegios especiales a SYSTEM en un corto período de tiempo es un comportamiento inusual que podría indicar actividad anómala. SYSTEM es la cuenta de servicio del sistema operativo y, aunque es normal que tenga privilegios elevados, la frecuencia de estas asignaciones merece atención. Se recomienda revisar los procesos asociados a estos eventos y verificar si son parte de la inicialización normal del sistema o si sugieren un escalado de privilegios no autorizado.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I4",
+      "title": "Ejecución repetida de agentes de virtualización (Spice y QEMU)",
+      "findings": [
+        6
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2274,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2310,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2312,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2314,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2316,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2318,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Ejecución de 'vdagent.exe' (Spice Agent) (record_id 2237)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'qemu-ga.exe' (QEMU Guest Agent) (record_id 2274)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'vdagent.exe' (Spice Agent) (record_id 2301)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'qemu-ga.exe' (QEMU Guest Agent) (record_id 2310)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'vdagent.exe' (Spice Agent) (record_id 2312)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'qemu-ga.exe' (QEMU Guest Agent) (record_id 2314)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'vdagent.exe' (Spice Agent) (record_id 2316)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'qemu-ga.exe' (QEMU Guest Agent) (record_id 2318)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'vdagent.exe' (Spice Agent) (record_id 2222)",
+        "2026-10-22T10:46:51.171Z: Ejecución de 'qemu-ga.exe' (QEMU Guest Agent) (record_id 2226)"
+      ],
+      "assessment": "La ejecución repetida de 'vdagent.exe' (Spice Agent) y 'qemu-ga.exe' (QEMU Guest Agent) en un corto período de tiempo es consistente con un entorno virtualizado. Estos agentes son típicamente utilizados en máquinas virtuales para mejorar la interacción entre el host y el invitado. Sin embargo, si no se esperaba esta actividad en el sistema analizado, podría ser indicativa de una configuración no estándar o de la presencia de software de virtualización no autorizado.",
+      "confidence": "media"
+    },
+    {
+      "id": "I5",
+      "title": "Actualización de tareas programadas en un corto período",
+      "findings": [
+        4
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:48:00.000Z: Actualización de tarea programada OobeDiscovery (record_id 2268)",
+        "2026-10-22T10:48:05.000Z: Actualización de tarea programada OobeDiscovery (record_id 2269)",
+        "2026-10-22T10:48:10.000Z: Actualización de tarea programada KeyPreGenTask (record_id 2277)"
+      ],
+      "assessment": "La actualización de tareas programadas como 'OobeDiscovery' y 'KeyPreGenTask' en un corto período podría ser parte de la configuración normal del sistema, especialmente si se relacionan con procesos de inicialización o mantenimiento. Sin embargo, la falta de eventos de PowerShell (4104) en la ventana de investigación sugiere que no se puede descartar actividad sospechosa en este punto sin más evidencia.",
+      "confidence": "baja"
+    }
+  ],
+  "unrelated": [
+    5,
+    7
+  ],
+  "open_questions": [
+    "¿Es normal la ejecución repetida de 'vdagent.exe' y 'qemu-ga.exe' en este sistema? Se requieren más evidencias para confirmar.",
+    "¿Por qué SYSTEM tiene asignados privilegios especiales múltiples veces en un corto período? ¿Es parte de la inicialización normal del sistema o indica actividad anómala?",
+    "¿Qué información se recopiló con 'whoami.exe /all'? Se necesitan más registros o memoria para analizar los argumentos completos.",
+    "¿Hay más eventos fuera de los mostrados en la línea de tiempo que podrían explicar la actividad observada?",
+    "¿Existen tareas programadas adicionales o modificaciones no registradas en los eventos observados?",
+    "¿Hay configuraciones de Registro sospechosas en otras claves fuera del alcance de este análisis?"
+  ]
+}

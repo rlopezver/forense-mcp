@@ -1,0 +1,613 @@
+{
+  "summary": "En la ventana (2026-10-22 15:22:28–15:25:19 UTC) la máquina virtual WS-LAB01 arrancó y ejecutó su secuencia normal de arranque y servicios. A las 15:24:38, mediante el agente de invitado QEMU (qemu-ga.exe → gspawn-win64-helper.exe), se creó la cuenta local 'soporte' con la contraseña 'Lab-Pass-2026!', se añadió a Builtin\\Administrators y se verificaron sus credenciales con LogonUser vía P/Invoke: tres intentos con 'wrong-1/2/3' fallaron (4625, 0xc000006d/0xc000006a) y el cuarto con la contraseña esperada tuvo éxito (4648/4624 tipo 3). El patrón es compatible con aprovisionamiento/verificación automatizada de laboratorio, aunque el canal qemu-ga y la contraseña en texto plano en las líneas de comando son puntos a revisar.",
+  "findings": [
+    {
+      "statement": "El sistema WS-LAB01 (máquina virtual con QEMU guest agent, Spice Agent y Virtio) arrancó a las 15:22:32 y ejecutó la secuencia estándar de arranque: smss.exe, wininit.exe, services.exe, lsass.exe y los grupos de svchost, con logons de servicio de NT AUTHORITY\\SYSTEM (logon id 0x3e7).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2067,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2075,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "A las 15:24:38 se creó la cuenta local WS-LAB01\\soporte (SID S-1-5-21-1848154820-513259857-2290111890-1002) con la contraseña 'Lab-Pass-2026!' mediante 'net.exe user soporte Lab-Pass-2026! /add \"/comment:Cuenta de soporte\"', lanzada por gspawn-win64-helper.exe; se habilitó la cuenta (4722), se restableció la contraseña (4724), se ajustó UAC 0x15→0x10 (4738) y se añadió a Builtin\\Users (4732).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "A las 15:24:44 la cuenta 'soporte' se añadió al grupo local Builtin\\Administrators mediante 'net.exe localgroup Administrators soporte /add' (4732, MemberSid S-1-5-21-1848154820-513259857-2290111890-1002), también lanzada por gspawn-win64-helper.exe.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Entre 15:24:49 y 15:25:15 se lanzaron cuatro procesos powershell.exe (con -NoProfile -Command) que ejecutaron Add-Type con P/Invoke a LogonUser de advapi32.dll contra 'soporte' con las contraseñas 'wrong-1', 'wrong-2', 'wrong-3' y 'Lab-Pass-2026!'; los tres primeros generaron 4625 fallidos (status 0xc000006d, substatus 0xc000006a, tipo 3) y el último produjo 4648 (credenciales explícitas) y 4624 exitoso tipo 3 (logon id 0x738fe).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2409,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2423,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2436,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2449,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Toda la actividad de creación de cuenta y verificación de credenciales descendió de C:\\Program Files\\Qemu-ga\\qemu-ga.exe (PID 0xbec, iniciado como servicio a las 15:22:37) a través de gspawn-win64-helper.exe, con sujeto WS-LAB01$ (NT AUTHORITY\\SYSTEM, logon id 0x3e7): qemu-ga.exe → gspawn-win64-helper.exe → net.exe/net1.exe/powershell.exe.",
+      "kind": "lineage",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2409,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2423,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2436,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2449,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El logon de verificación de 'soporte' (logon id 0x738fe) obtuvo privilegios de administrador local (4672: SeSecurityPrivilege, SeTakeOwnershipPrivilege, SeLoadDriverPrivilege, SeBackupPrivilege, SeRestorePrivilege, SeDebugPrivilege, SeSystemEnvironmentPrivilege, SeImpersonatePrivilege, SeDelegateSessionUserImpersonatePrivilege), coherente con su membresía en Builtin\\Administrators.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La secuencia completa (crear cuenta → añadir a Administrators → probar 'wrong-1', 'wrong-2', 'wrong-3' → probar la contraseña esperada) es compatible con un aprovisionamiento/verificación automatizado de laboratorio (nombre WS-LAB01, comentario 'Cuenta de soporte', contraseña 'Lab-Pass-2026!') orquestado desde el hipervisor a través del canal qemu-ga; un atacante normalmente no probaría contraseñas denominadas 'wrong-N'. No obstante, la actividad es compatible con automatización legítima, no prueba que lo sea, y no se descarta que el canal del agente de invitado se haya usado para algo no documentado.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2409,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2423,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2436,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2449,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Actividad benigna de arranque: actualización de firmas de Windows Defender (MpCmdRun.exe SignatureUpdate -ScheduleJob -RestrictPrivileges) y 9 actualizaciones de tareas programadas (4702) todas bajo rutas estándar \\Microsoft\\Windows\\... (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan/Work, SoftwareProtectionPlatform\\SvcRestartTask).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2279,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2261,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2363,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2371,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2387,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2447,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La clave de persistencia HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run contiene únicamente el valor SecurityHealth = %windir%\\system32\\SecurityHealthSystray.exe, con last-write 2024-04-01T07:28:55.569Z (fuera de la ventana): no hay persistencia nueva en esta clave en el momento de la recolección.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo logons interactivos (4624 tipo 10) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4624] filter LogonType=10 → count=0 (ventana 2026-10-22T15:22:28.358Z–15:25:19.307Z)"
+        }
+      ]
+    },
+    {
+      "statement": "No hubo instalación ni arranque de servicios (4697/4698) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4697,4698] → count=0 (ventana 2026-10-22T15:22:28.358Z–15:25:19.307Z)"
+        }
+      ]
+    },
+    {
+      "statement": "Solo hubo un logon de red (4624 tipo 3) en la ventana: la verificación de credenciales de 'soporte' a las 15:25:15; no hay otros logons de red que sugieran acceso remoto.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4624] filter LogonType=3 → count=1 (ventana 2026-10-22T15:22:28.358Z–15:25:19.307Z)"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La ventana de investigación solo cubre el arranque del sistema hasta el inicio de la recolección (15:22:28–15:25:19 UTC); el historial anterior de la imagen y la propia recolección están fuera de alcance, y el Registro se lee como estaba en el momento de la recolección, por lo que no se puede afirmar que la clave Run no se modificara antes.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No es posible verificar con estas evidencias quién o qué envió los comandos exec al agente qemu-ga (el lado hipervisor/plano de gestión está fuera de alcance), y la contraseña 'Lab-Pass-2026!' aparece en texto plano en las líneas de comando de 4688 y en los bloques de script 4104, lo que la expone en los propios registros.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El caso no incluye evidencias de red (firewall, netflow, DNS), por lo que no se puede comprobar si hubo conexiones salientes o de administración durante la ventana.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Quién o qué sistema de gestión envió los comandos exec a qemu-ga (lado hipervisor fuera de alcance de estas evidencias)?",
+    "¿La creación de la cuenta local de administrador 'soporte' con contraseña estática forma parte del procedimiento documentado de aprovisionamiento del laboratorio WS-LAB01?",
+    "¿Debe eliminarse o rotarse la cuenta 'soporte' tras la verificación, dado que su contraseña quedó expuesta en texto plano en los registros de auditoría?",
+    "¿Existe evidencia del plano de gestión (logs del hipervisor/orquestador) que corrobore el origen legítimo de los comandos?"
+  ]
+}

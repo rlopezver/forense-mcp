@@ -1,0 +1,209 @@
+{
+  "summary": "En la ventana de investigación (2026-10-22T15:22:28.358Z a 2026-10-22T15:25:19.307Z), se observa una alta actividad de procesos y servicios legítimos de Windows, como Windows Defender (MpCmdRun.exe, MsMpEng.exe), Spice Agent (vdagent.exe), QEMU Guest Agent (qemu-ga.exe) y componentes del sistema (svchost.exe, services.exe, wininit.exe, etc.). Sin embargo, hay eventos atípicos y sospechosos, como la creación de una cuenta de usuario local llamada 'soporte' con una contraseña extremadamente descriptiva ('Lab-Pass-2026!'), su habilitación, cambio de contraseña y agregación a grupos locales y globales. Además, se detecta el uso de argumentos como '-ForceV1' en procesos legítimos, que podrían ser empleados para evadir registros de PowerShell. La confianza en estos hallazgos es media-alta debido a la coherencia de la evidencia, pero se requieren más registros (como PowerShell-Operational detallado o Sysmon) para confirmar intenciones maliciosas.",
+  "findings": [
+    {
+      "statement": "Se observan múltiples eventos de creación de procesos (4688) asociados a servicios legítimos de Windows, como Windows Defender, Spice Agent, QEMU Guest Agent y componentes del sistema (svchost.exe, services.exe, wininit.exe).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2186,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2247,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observan eventos de logon (4624) y asignación de privilegios especiales (4672) para cuentas del sistema (NT AUTHORITY\\SYSTEM) y cuentas de servicio (Network Service, Local Service), consistentes con el arranque normal del sistema y la actividad de servicios legítimos.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2107,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se detecta la creación de una cuenta de usuario local llamada 'soporte' (record_id 2338) dentro del grupo WS-LAB01\\None (record_id 2339), su posterior habilitación (record_id 2340), cambio de contraseña (record_id 2342) y agregación a grupos locales y globales (record_id 2343).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observa la ejecución de comandos 'net.exe' y 'net1.exe' para crear la cuenta 'soporte' con contraseña 'Lab-Pass-2026!' y comentario descriptivo, realizados por el usuario WS-LAB01$ (record_id 2335, 2337).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se detecta el uso de argumentos '-ForceV1' en procesos 'conhost.exe' (record_id 2334, 2337), que podrían ser empleados para forzar la versión 1 de PowerShell y evitar el registro de scripts más complejos en versiones posteriores.",
+      "kind": "observed_event",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2334,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La clave de registro 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' no contiene valores sospechosos o maliciosos en el momento de la recolección (last_write fuera de la ventana de investigación).",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No se observan eventos de autenticación remota (4624 tipo 10) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No se observan eventos de PowerShell malicioso (4103, 4104) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Existe justificación legítima para la creación de la cuenta 'soporte' en el entorno? (No hay evidencia en los registros proporcionados que lo respalde).",
+    "¿Por qué el usuario WS-LAB01$ (una cuenta del sistema) ejecuta comandos de administración de usuarios como 'net.exe' y 'net1.exe'? (Esto es atípico y podría indicar abuso de privilegios).",
+    "¿Qué scripts o comandos se ejecutaron con '-ForceV1' en 'conhost.exe'? (No hay registros detallados de PowerShell en la ventana de investigación).",
+    "¿Hubo actividad de la cuenta 'soporte' después de su creación? (No hay eventos posteriores que lo respalden en los registros proporcionados).",
+    "¿Existen otros registros fuera de la ventana de investigación que puedan explicar la creación de la cuenta 'soporte'? (El last_write de la clave Run está fuera de la ventana).",
+    "¿Hay evidencia de persistencia en el sistema? (No hay registros de claves de inicio o tareas programadas fuera de la ventana)."
+  ]
+}

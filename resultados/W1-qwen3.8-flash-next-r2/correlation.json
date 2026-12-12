@@ -1,0 +1,157 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Ejecución de comandos de reconocimiento y escritura de archivos vía canal QEMU Guest Agent",
+      "findings": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        20,
+        21,
+        22
+      ],
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ObjectName",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2386,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2402,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2420,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2429,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2435,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2102,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2114,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2115,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:47:01.781Z: Inicio del servicio qemu-ga.exe (PID 0x948) como LocalSystem.",
+        "10:49:03.281Z - 10:49:41.233Z: Ejecución secuencial de 7 comandos hijos de qemu-ga.exe vía gspawn-win64-helper.exe: whoami /all, ipconfig /all, systeminfo, mkdir C:\\Users\\Public\\Documents\\Informes, echo > resumen.txt, tasklist /v, reg query HKLM\\...\\Run."
+      ],
+      "assessment": "Se observa una secuencia de reconocimiento de host (identidad, red, sistema, procesos) y preparación de salida (staging) en una carpeta pública, ejecutada exclusivamente a través del canal de control hipervisor-huésped del QEMU Guest Agent. Los comandos se ejecutan con privilegios SYSTEM (S-1-5-18) sin sesión de usuario interactiva. Aunque la ruta y los parámetros coinciden con el comportamiento legítimo del agente, la naturaleza de los comandos (enumeración de persistencia y escritura de archivos) es consistente con actividad maliciosa o de auditoría agresiva iniciada desde el host. No se detectó persistencia creada en el registro durante la ventana.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    3,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    23
+  ],
+  "open_questions": [
+    "¿Quién o qué lanzó las órdenes por el canal QEMU Guest Agent (hypervisor/host, orquestador de laboratorio o un actor externo)? Se necesitan los logs del host/hypervisor y la configuración de acceso a la consola de la VM.",
+    "¿Es qemu-ga.exe un binario legítimo y firmado de QEMU Guest Agent o un agente sustituto? Requiere hash/firma del archivo en C:\\Program Files\\Qemu-ga\\.",
+    "¿Se creó realmente C:\\Users\\Public\\Documents\\Informes\\resumen.txt y con qué contenido? Hacen falta MFT/$MFT, USN Journal o recolección del sistema de archivos.",
+    "¿Qué ocurrió antes de 10:46:51Z (930 eventos fuera de ventana) y después de 10:49:44Z, especialmente los 9 eventos 4104 de PowerShell fuera de la ventana?",
+    "¿Por qué vdagent.exe deja de relanzarse tras 10:47:32Z: fin del ciclo de sondeo normal del Spice Agent o cambio de estado?",
+    "¿Hay conexiones de red salientes asociadas a la fase de reconocimiento (sin logs de red/Firewall no se puede comprobar)?"
+  ]
+}

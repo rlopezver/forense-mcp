@@ -1,0 +1,17 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-27b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 103.3,
+  "steps": 2,
+  "prompt_tokens": 13487,
+  "completion_tokens": 2188,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events file=Security.evtx event_ids=[4688] filters=[NewProcessName endswith \\\\\\\\helper.exe] → count=0 (ventana 2026-10-22T10:50:11.481Z–2026-10-22T10:52:49.734Z)'}"
+  ],
+  "trace_head": "a1c00d8e79fd62f21ec1358505a21bb49f5eb3815c4395683e0ac623490fb819"
+}

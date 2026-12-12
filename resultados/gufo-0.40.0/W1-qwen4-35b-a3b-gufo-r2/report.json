@@ -1,0 +1,325 @@
+{
+  "summary": "La ventana de investigación (2026-10-22T10:46:51Z a 10:49:44Z) cubre el arranque completo del sistema WS-LAB01 (máquina virtual con QEMU guest agent y Spice Agent) hasta el inicio de la recolección de evidencias. La actividad es en su mayoría benigna: procesos de servicios estándar de Windows, Windows Defender y tareas programadas del sistema. Lo más relevante son una serie de comandos de reconocimiento (whoami /all, ipconfig /all, systeminfo, tasklist /v, reg query de la clave Run) y de escritura de archivos ejecutados como hijos de qemu-ga.exe vía gspawn-win64-helper.exe, compatibles con ejecución remota de comandos desde el hipervisor o con la propia recolección. No se observan inicios de sesión fallidos, creación de cuentas, servicios maliciosos ni persistencia en la clave Run.",
+  "findings": [
+    {
+      "statement": "El sistema arrancó dentro de la ventana: entre 10:46:56Z y 10:47:03Z se crearon los procesos típicos de arranque (smss.exe, csrss.exe, wininit.exe, services.exe, lsass.exe, winlogon.exe) y posterior despliegue masivo de svchost.exe de servicios, todo con linaje estándar.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2075,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El equipo es una máquina virtual: se observan qemu-ga.exe (QEMU Guest Agent), vdservice.exe/vdagent.exe (Spice Agent) y blnsvr.exe (Virtio-Win Balloon) iniciándose como servicios durante el arranque.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2227,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2238,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Entre 10:49:03Z y 10:49:41Z se ejecutaron una serie de comandos de reconocimiento como hijos de gspawn-win64-helper.exe (padre qemu-ga.exe): whoami.exe /all, ipconfig.exe /all, systeminfo.exe, tasklist.exe /v y reg.exe query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2388,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2437,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "En el mismo periodo, qemu-ga.exe lanzó cmd.exe /c mkdir C:\\Users\\Public\\Documents\\Informes y cmd.exe /c \"echo Resumen trimestral de inventario> C:\\Users\\Public\\Documents\\Informes\\resumen.txt\", creando un directorio y un archivo de texto en C:\\Users\\Public\\Documents.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2416,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La secuencia de comandos de reconocimiento y escritura de archivos es compatible con actividad de inventario/recolección automatizada orquestada desde el hipervisor (guest agent), más que con malware típico; sin embargo, un atacante con acceso al canal qemu-ga podría usar el mismo patrón, por lo que no puede descartarse actividad maliciosa solo con estas evidencias.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2420,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo inicios de sesión fallidos en la ventana: count_events con event_ids=[4625] sobre Security.evtx devuelve 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(file=Security.evtx, event_ids=[4625]) -> 0"
+        }
+      ]
+    },
+    {
+      "statement": "No se observó creación/modificación de cuentas ni de grupos, ni instalación de servicios o tareas planificadas nuevas en la ventana: count_events con event_ids=[4720,4722,4724,4725,4726,4728,4732,4733,4738,4740] y con event_ids=[4697,4698] sobre Security.evtx devuelven ambos 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(file=Security.evtx, event_ids=[4720,4722,4724,4725,4726,4728,4732,4733,4738,4740]) -> 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(file=Security.evtx, event_ids=[4697,4698]) -> 0"
+        }
+      ]
+    },
+    {
+      "statement": "Los tres eventos 4648 (credenciales explícitas) de la ventana corresponden a logons internos del sistema (Font Driver Host\\UMFD-0, UMFD-1 y Window Manager\\DWM-1) iniciados por wininit.exe/winlogon.exe, compatibles con actividad normal de Windows.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2113,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Las actualizaciones de tareas programadas (4702) de la ventana afectan solo a tareas estándar de Microsoft (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, UpdateOrchestrator\\Schedule Scan/Work, Application Experience\\PcaPatchDbTask, SoftwareProtectionPlatform\\SvcRestartTask), sin rutas de ejecución sospechosas observadas.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2359,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2367,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2427,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La clave HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run contiene únicamente el valor SecurityHealth = %windir%\\system32\\SecurityHealthSystray.exe, con última escritura 2024-04-01T07:28:55Z (fuera de la ventana): no hay persistencia sospechosa en Run al momento de la recolección.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hay scripts de PowerShell registrados en la ventana: PowerShell-Operational.evtx aporta 0 entradas 4104 dentro de la ventana (9 quedan fuera de ella).",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "timeline source PowerShell-Operational.evtx: entries=0 en ventana, 9 fuera de ventana (event_id 4104)"
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: la ventana no permite verificar la actividad previa al arranque (930 entradas de Security.evtx quedan fuera de la ventana), ni el contenido de los comandos qemu-ga más allá de la línea de comandos registrada, ni el origen del canal de guest agent (hipervisor), ni el resultado de los comandos ejecutados.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "timeline: Security.evtx entries=258 en ventana, outside_window=930"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Quién orquestó los comandos vía qemu-ga (administrador/automatización legítima o acceso no autorizado al canal del hipervisor)?",
+    "¿Qué contienen los 9 eventos 4104 de PowerShell-Operational.evtx que quedaron fuera de la ventana de investigación?",
+    "¿Se produjo alguna escritura adicional en el sistema de archivos más allá del mkdir y el echo observados (no hay evidencias de filesystem en este caso)?"
+  ]
+}

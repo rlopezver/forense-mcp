@@ -1,0 +1,17 @@
+{
+  "role": "correlacion",
+  "model": "mistral-small-4",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 626.4,
+  "steps": 2,
+  "prompt_tokens": 39945,
+  "completion_tokens": 12690,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "I4: cita que ningún hallazgo del triaje cita: {'file': 'PowerShell-Operational.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events(file: 'PowerShell-Operational.evtx', event_ids: [4104]) = 0\"}"
+  ],
+  "trace_head": "4bb57a9b8c37d7d810a527b186f7c5ba9593b70d0ed6825ad8cfcc71fa1a0162"
+}

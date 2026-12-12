@@ -1,0 +1,122 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Secuencia de persistencia y ejecución de binario renombrado (LabSync) iniciada por QEMU Guest Agent",
+      "findings": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:52:23.800 - Creación del directorio C:\\ProgramData\\LabSync mediante cmd.exe /c mkdir (padre: gspawn-win64-helper.exe).",
+        "10:52:29.398 - Copia de C:\\Windows\\System32\\whoami.exe a C:\\ProgramData\\LabSync\\labsync.exe mediante cmd.exe /c copy /y (padre: gspawn-win64-helper.exe).",
+        "10:52:34.996 - Adición del valor de registro LabSync (C:\\ProgramData\\LabSync\\labsync.exe) en HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run mediante reg.exe.",
+        "10:52:40.595 - Adición del valor de registro LabHelper (C:\\ProgramData\\LabSync\\helper.exe) en HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run mediante reg.exe.",
+        "10:52:46.201 - Ejecución de C:\\ProgramData\\LabSync\\labsync.exe (padre: gspawn-win64-helper.exe, usuario: NT AUTHORITY\\SYSTEM)."
+      ],
+      "assessment": "Interpretación: La secuencia de eventos muestra un patrón consistente con técnicas de persistencia y masquerading (renombrar un binario legítimo, establecer ejecución automática en la clave Run y ejecutar el binario). El origen de la acción es el QEMU Guest Agent, lo que sugiere que la instrucción provino del hipervisor. Dado el contexto de máquina virtual y la nomenclatura 'LabSync', es plausible que se trate de un ejercicio de laboratorio controlado, aunque la evidencia técnica por sí sola no descarta una intención maliciosa si el canal de gestión no es de confianza.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    7,
+    8
+  ],
+  "open_questions": [
+    "¿De dónde proviene C:\\ProgramData\\LabSync\\helper.exe? Está referenciado en la clave Run (LabHelper) pero no se observa su creación ni su ejecución dentro de la ventana.",
+    "¿Qué hace labsync.exe en ejecución? No se observan procesos hijos ni actividad asociada dentro de la ventana; se necesitaría análisis del binario y de red.",
+    "¿Quién controla el canal QEMU Guest Agent (qemu-ga.exe)? Determinar si el operador de la hipervisor es de confianza es clave para clasificar la secuencia como benigna (laboratorio) o maliciosa.",
+    "¿Se produjo actividad similar en arranques anteriores? La ventana solo cubre este arranque; la historia previa está fuera de alcance."
+  ]
+}

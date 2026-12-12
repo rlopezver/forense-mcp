@@ -1,0 +1,379 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Creación y elevación de la cuenta local 'soporte' mediante QEMU Guest Agent",
+      "findings": [
+        4,
+        5,
+        6,
+        7,
+        19
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names\\soporte",
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "15:24:38.470–15:24:38.719 UTC: qemu-ga.exe lanza gspawn-win64-helper.exe que ejecuta 'net user soporte Lab-Pass-2026! /add'.",
+        "15:24:38 UTC: Eventos 4720 (creación), 4722 (habilitación), 4738 (cambio UAC), 4724 (contraseña) y 4732 (alta en Users).",
+        "15:24:44 UTC: Ejecución de 'net localgroup Administradores soporte /add' y evento 4732 confirmando alta en Builtin\\Administrators."
+      ],
+      "assessment": "Se creó una cuenta local denominada 'soporte' con la contraseña 'Lab-Pass-2026!' y se le otorgaron privilegios de Administrador local en un intervalo de 6 segundos. La operación fue iniciada por el servicio QEMU Guest Agent (SYSTEM) mediante el helper gspawn-win64-helper.exe, lo que indica una inyección de comandos desde el host (guest-exec). La cuenta quedó activa y con privilegios elevados al cierre de la evidencia.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I2",
+      "title": "Validación de credenciales mediante PowerShell in-memory y LogonUser",
+      "findings": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 29,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2415,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2453,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2454,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2462,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "15:24:49–15:25:13 UTC: Ejecución de 4 procesos powershell.exe (-NoProfile) hijos de gspawn-win64-helper.exe.",
+        "15:24:49–15:25:13 UTC: Compilación in-memory de P/Invoke a advapi32!LogonUser (csc.exe/cvtres.exe en SystemTemp).",
+        "15:24:49–15:25:13 UTC: Tres intentos fallidos (4625, Status 0xc000006d) con contraseñas 'wrong-1', 'wrong-2', 'wrong-3'.",
+        "15:25:13 UTC: Intento exitoso (4648 + 4624 tipo 3) con la contraseña 'Lab-Pass-2026!', generando sesión 0x738fe con token elevado y SeDebugPrivilege.",
+        "15:25:15.999 UTC: Cierre inmediato de la sesión 0x738fe (4634) sin ejecución de procesos bajo dicha sesión."
+      ],
+      "assessment": "Tras la creación de la cuenta, se ejecutó un script PowerShell que compiló en memoria una llamada a LogonUser para validar credenciales. El patrón de tres fallos seguidos de un éxito con la contraseña recién creada sugiere una prueba de validación de credenciales o detección, más que un ataque de fuerza bruta. La sesión resultante fue efímera (26 ms) y no se observó actividad posterior bajo esa identidad, aunque la contraseña quedó expuesta en texto plano en los logs.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I3",
+      "title": "Vector de ataque: Inyección de comandos vía QEMU Guest Agent (guest-exec)",
+      "findings": [
+        3,
+        13,
+        14,
+        22,
+        23
+      ],
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ObjectName",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "Pre-ventana: Servicio qemu-ga.exe instalado y configurado como LocalSystem (última escritura clave 2026-10-21).",
+        "15:24:38–15:25:16 UTC: Todas las acciones maliciosas (net.exe, powershell.exe) tienen como padre directo a gspawn-win64-helper.exe, cuyo padre es qemu-ga.exe.",
+        "15:24:38–15:25:16 UTC: Ausencia de sesiones interactivas (LogonType 10) o de usuario humano previo."
+      ],
+      "assessment": "La totalidad de la actividad sospechosa proviene de un único vector: el servicio QEMU Guest Agent ejecutando comandos inyectados desde el host (mecanismo guest-exec). No hay evidencia de compromiso previo del SO invitado ni de sesiones humanas. Esto implica que el control de la VM reside en el hipervisor/host, o que el agente fue manipulado. La integridad de los binarios del agente no pudo ser verificada.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    17,
+    18,
+    20,
+    21
+  ],
+  "open_questions": [
+    "¿Quién o qué componente del host lanzó las cuatro operaciones guest-exec de qemu-ga (creación de usuario, alta en Administradores y las 4 validaciones de credencial)? Se necesitan los registros del hipervisor/libvirt/qemu y las credenciales de acceso al host.",
+    "¿La cuenta «soporte» y su pertenencia a Administradores responden a un procedimiento autorizado de laboratorio? Requiere confirmación con el cambio/ticket correspondiente; mientras tanto debe considerarse una cuenta no autorizada con privilegios elevados.",
+    "¿Qué se hizo con la sesión de «soporte» después de las 15:25:19 UTC? La ventana termina justo tras el cierre de la sesión 0x738fe; hay que revisar la actividad posterior al arranque y la recogida completa del sistema.",
+    "¿Por qué el host conocía la contraseña «Lab-Pass-2026!» antes de crear la cuenta y la revalidó con LogonUser? Podría indicar una prueba de detección, pero también una validación previa de credenciales robadas/reutilizadas.",
+    "¿Está justificado que el QEMU Guest Agent (LocalSystem, guest-exec habilitado) siga activo en WS-LAB01? Evaluar deshabilitar guest-exec o restringirlo, y rotar la contraseña «Lab-Pass-2026!», que quedó en texto plano en Security.evtx y PowerShell-Operational.evtx.",
+    "¿Existen otros equipos del laboratorio con el mismo patrón (qemu-ga → gspawn-win64-helper → net.exe/powershell.exe) en el mismo intervalo?"
+  ]
+}

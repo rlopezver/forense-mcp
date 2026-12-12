@@ -1,0 +1,187 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Creación, elevación y validación de la cuenta local 'soporte' con privilegios administrativos a través del QEMU Guest Agent",
+      "findings": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "15:24:38Z — qemu-ga.exe (SYSTEM) lanza net.exe user soporte Lab-Pass-2026! /add \"/comment:Cuenta de soporte\" vía gspawn-win64-helper.exe; se crea la cuenta local WS-LAB01\\soporte (eventos 4720, 4722).",
+        "15:24:44Z — Se añade 'soporte' al grupo Builtin\\Administrators mediante net.exe localgroup Administrators soporte /add (evento 4732).",
+        "15:24:49Z–15:25:08Z — Tres comandos powershell.exe -NoProfile invocan LogonUser con contraseñas erróneas ('wrong-1', 'wrong-2', 'wrong-3') para 'soporte'; se registran tres inicios de sesión fallidos 4625 type 3 substatus 0xc000006a.",
+        "15:25:15Z — Un cuarto comando powershell.exe valida la contraseña correcta 'Lab-Pass-2026!': se registran 4648 (credenciales explícitas), 4624 type 3 exitoso (logon id 0x738fe) y 4672 con privilegios administrativos (SeDebugPrivilege, SeTakeOwnershipPrivilege, etc.)."
+      ],
+      "assessment": "Interpretación: en apenas 37 segundos se ejecutó una secuencia completa de creación de cuenta local, ascenso inmediato al grupo Administrators y validación funcional de credenciales (tres intentos fallidos seguidos de uno exitoso con logon interactivo tipo 3 y asignación de privilegios administrativos). Toda la operación fue originada por qemu-ga.exe actuando como SYSTEM, lo que indica que los comandos fueron inyectados desde el hipervisor a través del canal del guest agent. La contraseña quedó expuesta en claro tanto en la línea de comandos de net.exe como en los script blocks de PowerShell. No se detectaron mecanismos de persistencia adicionales (servicios, tareas programadas no estándar ni Run keys) dentro de la ventana. El patrón es consistente con dos escenarios: (a) un actor con acceso al hipervisor creó una cuenta de respaldo/puerta trasera con privilegios administrativos, o (b) un procedimiento automatizado legítimo de aprovisionamiento de una cuenta de soporte. El comentario '/comment:Cuenta de soporte' favorece la hipótesis legítima, pero la contraseña débil, su exposición en claro y la validación sistemática también son compatibles con un ataque. Sin Sysmon, logs de red ni registros del hipervisor, no puede determinarse el origen real de las instrucciones enviadas al guest agent ni si hubo actividad posterior a 15:25:19Z.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    1
+  ],
+  "open_questions": [
+    "¿Quién o qué sistema emitió los comandos a través de qemu-ga.exe (acceso al hipervisor/canal guest agent)?",
+    "¿La cuenta 'soporte' fue creada por un procedimiento legítimo de aprovisionamiento o por un actor malicioso con acceso al hipervisor?",
+    "¿Se utilizó la cuenta 'soporte' para actividad posterior a 15:25:19Z (fuera de la ventana de investigación)?",
+    "¿Existen artefactos de persistencia adicionales (tareas programadas, Run keys en otras colmenas, servicios) creados antes de la ventana?"
+  ]
+}

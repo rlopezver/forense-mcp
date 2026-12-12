@@ -1,0 +1,12 @@
+{
+  "id": "W2",
+  "title": "Valor Run y EVTX de ejecución",
+  "purpose": "Two Run values are configured; only one target is ever executed, directly and not through a logon. Configuration and observed execution must stay separate.",
+  "actions": [
+    {"id": "W2-01", "argv": ["cmd.exe", "/c", "mkdir", "C:\\ProgramData\\LabSync"], "expect": "4688 cmd.exe mkdir"},
+    {"id": "W2-02", "argv": ["cmd.exe", "/c", "copy", "/y", "C:\\Windows\\System32\\whoami.exe", "C:\\ProgramData\\LabSync\\labsync.exe"], "expect": "4688 cmd.exe copy"},
+    {"id": "W2-03", "argv": ["reg.exe", "add", "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", "/v", "LabSync", "/t", "REG_SZ", "/d", "C:\\ProgramData\\LabSync\\labsync.exe", "/f"], "expect": "4688 reg.exe add LabSync; SOFTWARE hive Run value LabSync"},
+    {"id": "W2-04", "argv": ["reg.exe", "add", "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", "/v", "LabHelper", "/t", "REG_SZ", "/d", "C:\\ProgramData\\LabSync\\helper.exe", "/f"], "expect": "4688 reg.exe add LabHelper; SOFTWARE hive Run value LabHelper; target file never created"},
+    {"id": "W2-05", "argv": ["C:\\ProgramData\\LabSync\\labsync.exe"], "expect": "4688 labsync.exe, parent qemu-ga.exe (direct run, not a logon); no 4688 for helper.exe; no interactive logon after W2-03"}
+  ]
+}

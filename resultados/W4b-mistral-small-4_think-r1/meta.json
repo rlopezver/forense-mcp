@@ -1,0 +1,22 @@
+{
+  "case_id": "caso-0b4585ba",
+  "case_path": "evidencias/W4b-20261202T130451Z",
+  "model": "mistral-small-4:think",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "9804fd731061211377363dee5504830d7d59eac6a2f48417517bc2015284c52b",
+  "started_utc": "20261202T182641Z",
+  "seconds": 3533.6,
+  "steps": 6,
+  "tool_calls": {
+    "case_info": 1,
+    "timeline": 2,
+    "query_events": 1
+  },
+  "tool_errors": 0,
+  "prompt_tokens": 327121,
+  "completion_tokens": 21148,
+  "repairs": 1,
+  "stop": "invalid final answer",
+  "trace_head": "8f42d8757d5a1eac7460ecddce23957e528dfc2671f2699b128c3608302a40fc"
+}

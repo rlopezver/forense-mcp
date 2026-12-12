@@ -1,0 +1,20 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 175.3,
+  "steps": 2,
+  "prompt_tokens": 25078,
+  "completion_tokens": 7905,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "I2: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events Security.evtx event_ids=[4688] filters=[{SubjectLogonId equals 0x00000000000738fe}] → 0 (en la ventana de investigación)'}",
+    "I2: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx event_ids=[4625] → 3; count_events Security.evtx event_ids=[4720,4726,4725,4740,4733] → 1 (solo la creación de 'soporte') en la ventana\"}",
+    "I3: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events Security.evtx event_ids=[4688] filters=[{ParentProcessName contains qemu-ga.exe}] → 6; y filters=[{NewProcessName endswith gspawn-win64-helper.exe}] → 6 (misma ventana)'}",
+    "I3: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events Security.evtx event_ids=[4624] filters=[{LogonType equals 10}] → 0; filters=[{TargetUserName equals labadmin}] → 0 (en la ventana)'}"
+  ],
+  "trace_head": "37ef9d5fda0490d95d103438a81e2adb9f97e26e58f73c4256bdf0c27c3cc73f"
+}

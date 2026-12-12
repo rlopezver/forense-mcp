@@ -1,0 +1,189 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Ejecución remota y persistencia vía abuso del canal QEMU Guest Agent",
+      "findings": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        19,
+        20
+      ],
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ObjectName",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2102,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2114,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:50:21.282Z: El servicio QEMU Guest Agent (qemu-ga.exe) se inicia como LocalSystem.",
+        "10:52:23.564Z - 10:52:46.163Z: qemu-ga.exe lanza 5 procesos gspawn-win64-helper.exe para ejecutar comandos guest-exec.",
+        "10:52:23.800Z: Ejecución de cmd.exe /c mkdir C:\\ProgramData\\LabSync.",
+        "10:52:29.398Z: Copia de whoami.exe a C:\\ProgramData\\LabSync\\labsync.exe.",
+        "10:52:34.996Z: Creación de valor de registro HKLM\\...\\Run\\LabSync.",
+        "10:52:40.595Z: Creación de valor de registro HKLM\\...\\Run\\LabHelper.",
+        "10:52:46.201Z: Ejecución directa de C:\\ProgramData\\LabSync\\labsync.exe."
+      ],
+      "assessment": "Se observa una secuencia de ejecución remota y establecimiento de persistencia orquestada íntegramente a través del canal guest-exec del servicio QEMU Guest Agent con privilegios SYSTEM. El actor crea un directorio, copia un binario legítimo de Microsoft (whoami.exe) renombrándolo a labsync.exe (técnica de enmascaramiento), configura dos entradas de persistencia en la clave Run del Registro (LabSync y LabHelper) y ejecuta inmediatamente el binario copiado. Aunque la técnica es consistente con un compromiso (T1547.001), la naturaleza del payload (whoami.exe) y los nombres de los artefactos ('LabSync', 'LabHelper') en un host etiquetado como laboratorio (WS-LAB01) permiten la hipótesis alternativa de una prueba controlada o administración legítima. No se detectó ejecución de helper.exe ni actividad de red asociada en la ventana.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    21,
+    22
+  ],
+  "open_questions": [
+    "¿Quién o qué emitió las cinco órdenes guest-exec a qemu-ga.exe (10:52:23Z–10:52:46Z)? Se necesitan logs del hipervisor/libvirt/proxmox y del canal virtio-serial.",
+    "¿Qué contiene realmente C:\\ProgramData\\LabSync\\labsync.exe? Si es idéntico a whoami.exe, el impacto es nulo; si fue sustituido tras la copia, el impacto es ejecución de código no identificado.",
+    "¿Por qué se registró LabHelper→helper.exe si helper.exe nunca llegó a ejecutarse? ¿Fallo del script o segunda fase programada para el próximo inicio de sesión?",
+    "¿Existe actividad previa al arranque (930 eventos Security fuera de ventana y 9 eventos PowerShell 4104) que explique el origen de la carpeta LabSync y de la instalación de qemu-ga (claves del 2026-10-21)?",
+    "¿Se produjo algún inicio de sesión interactivo de labadmin después de la ventana que active ya las entradas Run de LabSync/LabHelper?",
+    "¿Hay conectividad de red saliente asociada a labsync.exe? No hay logs de red en el caso para comprobarlo."
+  ]
+}

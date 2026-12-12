@@ -1,0 +1,15 @@
+{
+  "role": "informe",
+  "model": "qwen3.8-27b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 143.3,
+  "steps": 1,
+  "prompt_tokens": 9154,
+  "completion_tokens": 2751,
+  "repairs": 0,
+  "stop": "ok",
+  "problems": [],
+  "trace_head": "19d87a1da165b3c49b84994c556be1114621e6ed3278d42bc6ce46b27246df5c"
+}

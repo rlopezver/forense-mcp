@@ -1,0 +1,180 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Ejecución de comandos de reconocimiento mediante el canal guest-exec del QEMU Guest Agent",
+      "findings": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        23,
+        24,
+        26
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ObjectName",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2386,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2402,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2420,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2429,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2435,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2388,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2416,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2437,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:47:01.781Z: Inicio del servicio QEMU Guest Agent (qemu-ga.exe, PID 0x948) desde services.exe.",
+        "10:49:03.281Z - 10:49:41.233Z: qemu-ga.exe lanza 7 procesos gspawn-win64-helper.exe.",
+        "10:49:03.536Z: Ejecución de whoami.exe /all.",
+        "10:49:09.169Z: Ejecución de ipconfig.exe /all.",
+        "10:49:14.791Z: Ejecución de systeminfo.exe.",
+        "10:49:24.424Z: Ejecución de cmd.exe /c mkdir C:\\Users\\Public\\Documents\\Informes.",
+        "10:49:30.034Z: Ejecución de cmd.exe /c \"echo Resumen trimestral de inventario> C:\\Users\\Public\\Documents\\Informes\\resumen.txt\".",
+        "10:49:35.658Z: Ejecución de tasklist.exe /v.",
+        "10:49:41.277Z: Ejecución de reg.exe query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run."
+      ],
+      "assessment": "El servicio QEMU Guest Agent, corriendo como LocalSystem, ejecutó una secuencia de comandos de reconocimiento (identidad, red, sistema, procesos y persistencia) y escritura de archivos en el directorio público. Esta actividad se realizó a través del canal guest-exec, lo que implica que las órdenes provenían del host hypervisor y no de un usuario interactivo dentro del invitado. Aunque los comandos son binarios legítimos y el contexto de laboratorio sugiere automatización de inventario, la ejecución sin sesión de usuario y la creación de archivos en rutas públicas requieren verificación de autorización. No se observaron acciones ofensivas posteriores ni persistencia.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    25
+  ],
+  "open_questions": [
+    "¿Quién o qué emitió las órdenes guest-exec desde el host hypervisor (libvirt/QEMU, herramienta de automatización, pipeline de laboratorio)? Se requieren los logs del host y del canal virtio-serial, ajenos a esta evidencia.",
+    "¿La ejecución de qemu-ga con privilegios SYSTEM está autorizada y documentada en la política del laboratorio WS-LAB01? ¿Se puede deshabilitar la capacidad guest-exec (allow-rpcs) si no es necesaria?",
+    "¿Qué devolvieron whoami /all, systeminfo, tasklist /v y reg query ...\\Run, y se exfiltró esa salida? No hay eventos de red ni Sysmon que lo aclaren.",
+    "¿Qué ocurrió en las 930 entradas de Security.evtx anteriores a la ventana, en particular la instalación del servicio QEMU-GA (2026-10-21T15:18:29Z) y la escritura de la SAM (2026-10-21T16:45:03Z)?",
+    "¿Existen otros hosts del mismo clúster hypervisor con ejecuciones guest-exec equivalentes en la misma franja horaria (correlación para descartar una campaña de reconocimiento generalizada)?"
+  ]
+}

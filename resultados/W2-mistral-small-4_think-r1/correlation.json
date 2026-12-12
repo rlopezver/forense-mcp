@@ -1,0 +1,698 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Actividad de inicio de sesión legítimo del sistema NT AUTHORITY\\SYSTEM en el equipo WS-LAB01$",
+      "findings": [
+        0
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2098,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2120,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2123,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2125,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2132,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2142,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2148,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2151,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2159,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2162,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2172,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2175,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2183,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2188,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2199,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2207,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2210,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2220,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2223,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2231,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2243,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2244,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2251,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2280,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2098)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2110)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2120)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2123)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2125)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2132)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2142)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2148)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2151)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2159)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2162)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2172)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2175)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2183)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2188)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2199)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2207)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2210)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2220)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2223)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2231)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2243)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2244)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2251)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2280)",
+        "2026-10-22T10:50:11Z: Inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) en Security.evtx (record_id 2301)"
+      ],
+      "assessment": "La actividad de inicio de sesión legítimo de NT AUTHORITY\\SYSTEM (logon type 5) es consistente con el comportamiento normal de servicios de Windows y no indica por sí misma actividad sospechosa. Sin embargo, se requiere correlación con otros artefactos (e.g., procesos ejecutados, persistencia en el Registro) para determinar si estos inicios de sesión están asociados a acciones legítimas o maliciosas.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I2",
+      "title": "Ejecución de procesos estándar de Windows (svchost.exe, wininit.exe, services.exe, etc.) durante la ventana de investigación",
+      "findings": [
+        1
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2071,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2072,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2073,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2074,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2075,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2076,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2077,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2102,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2105,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2106,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2107,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2108,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2109,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2111,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2112,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2113,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2114,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2115,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2116,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2117,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2118,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2119,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2120,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2121,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2122,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2123,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2124,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2125,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2126,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2127,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2128,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2129,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2130,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2131,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2132,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2133,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2134,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2135,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2136,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2137,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2138,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2139,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2140,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2141,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:50:11Z: Ejecución de procesos estándar de Windows (svchost.exe, wininit.exe, services.exe, etc.) en Security.evtx (record_id 2070-2141)"
+      ],
+      "assessment": "La ejecución de procesos estándar de Windows como svchost.exe, wininit.exe, services.exe, fontdrvhost.exe, dwm.exe, Schedule, Themes, BITS, Wcmsvc, etc., es consistente con el comportamiento normal del sistema operativo y no indica actividad maliciosa por sí misma.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I3",
+      "title": "Actividad sospechosa: creación de directorio y ejecución de binarios no estándar bajo contexto de SYSTEM",
+      "findings": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2235,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2238,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:50:11Z: Creación del directorio C:\\ProgramData\\LabSync mediante cmd.exe (record_id 2340)",
+        "2026-10-22T10:50:11Z: Ejecución de labsync.exe (record_id 2235)",
+        "2026-10-22T10:50:11Z: Ejecución de helper.exe (record_id 2236)",
+        "2026-10-22T10:50:11Z: Ejecución de qemu-ga.exe (record_id 2237)",
+        "2026-10-22T10:50:11Z: Ejecución de vdagent.exe (record_id 2238)",
+        "2026-10-22T10:50:11Z: Persistencia en el Registro: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\LabSync (C:\\ProgramData\\LabSync\\labsync.exe)",
+        "2026-10-22T10:50:11Z: Persistencia en el Registro: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\LabHelper (C:\\ProgramData\\LabSync\\helper.exe)"
+      ],
+      "assessment": "La creación del directorio C:\\ProgramData\\LabSync y la ejecución de binarios como labsync.exe, helper.exe, qemu-ga.exe y vdagent.exe bajo contexto de SYSTEM, junto con la persistencia en el Registro (HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\LabSync y LabHelper), son compatibles con actividad sospechosa. Sin embargo, no se puede confirmar su naturaleza maliciosa sin verificar la integridad y origen de estos binarios.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    3,
+    7,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "open_questions": [
+    "¿Cuál es el origen y la integridad de los binarios labsync.exe, helper.exe, Upfc.exe, y gspawn-win64-helper.exe?",
+    "¿Existe actividad previa o posterior a la ventana de investigación que pueda confirmar o descartar la naturaleza maliciosa de los eventos observados?",
+    "¿Hay otros registros o artefactos (e.g., PowerShell Operational logs, Sysmon logs) que puedan proporcionar más contexto sobre la actividad sospechosa?",
+    "¿Los valores de persistencia en el Registro (LabSync, LabHelper) corresponden a software legítimo de virtualización/gestión remota o a malware persistente?",
+    "¿Qué servicios o procesos adicionales se ejecutaron fuera de los eventos capturados en Security.evtx?"
+  ]
+}

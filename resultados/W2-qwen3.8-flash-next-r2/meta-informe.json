@@ -1,0 +1,17 @@
+{
+  "role": "informe",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 156.5,
+  "steps": 2,
+  "prompt_tokens": 28210,
+  "completion_tokens": 6580,
+  "repairs": 1,
+  "stop": "invalid after repair",
+  "problems": [
+    "cita que el triaje no hizo: `SAM SAM\\Domains\\Account\\Users\\Names`"
+  ],
+  "trace_head": "1ade3177d685166533baea09b9bf70c0cf1d18e3e422f83403dfd0c021103cc9"
+}

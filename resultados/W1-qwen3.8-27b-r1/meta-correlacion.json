@@ -1,0 +1,15 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-27b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 26.2,
+  "steps": 1,
+  "prompt_tokens": 5727,
+  "completion_tokens": 269,
+  "repairs": 0,
+  "stop": "ok",
+  "problems": [],
+  "trace_head": "68b06e14d2ae5f402d81abf1d0dca98c5b1e6b5cbbdfb18c587f2d13a5d67c55"
+}

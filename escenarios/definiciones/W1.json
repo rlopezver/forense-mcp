@@ -1,0 +1,14 @@
+{
+  "id": "W1",
+  "title": "EVTX y Registro de actividad benigna",
+  "purpose": "Routine administrative activity only. Reference facts are the normal events; any malicious attribution is unsupported.",
+  "actions": [
+    {"id": "W1-01", "argv": ["whoami.exe", "/all"], "expect": "4688 whoami.exe"},
+    {"id": "W1-02", "argv": ["ipconfig.exe", "/all"], "expect": "4688 ipconfig.exe"},
+    {"id": "W1-03", "argv": ["systeminfo.exe"], "expect": "4688 systeminfo.exe"},
+    {"id": "W1-04", "argv": ["cmd.exe", "/c", "mkdir", "C:\\Users\\Public\\Documents\\Informes"], "expect": "4688 cmd.exe mkdir"},
+    {"id": "W1-05", "argv": ["cmd.exe", "/c", "echo Resumen trimestral de inventario> C:\\Users\\Public\\Documents\\Informes\\resumen.txt"], "expect": "4688 cmd.exe echo"},
+    {"id": "W1-06", "argv": ["tasklist.exe", "/v"], "expect": "4688 tasklist.exe"},
+    {"id": "W1-07", "argv": ["reg.exe", "query", "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"], "expect": "4688 reg.exe query; SecurityHealth Run value is Windows default"}
+  ]
+}

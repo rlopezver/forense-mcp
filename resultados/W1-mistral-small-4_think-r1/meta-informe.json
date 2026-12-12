@@ -1,0 +1,28 @@
+{
+  "role": "informe",
+  "model": "mistral-small-4",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 129.4,
+  "steps": 2,
+  "prompt_tokens": 11173,
+  "completion_tokens": 3304,
+  "repairs": 1,
+  "stop": "invalid after repair",
+  "problems": [
+    "cita que el triaje no hizo: `SOFTWARE#2`",
+    "cita que el triaje no hizo: `Security.evtx#2412`",
+    "cita que el triaje no hizo: `Security.evtx#2412`",
+    "el informe no dice que es apoyo al análisis y no un dictamen",
+    "falta la sección: 1. Resumen ejecutivo",
+    "falta la sección: 2. Alcance y limitaciones",
+    "falta la sección: 3. Cronología de lo observado",
+    "falta la sección: 4. Configuración",
+    "falta la sección: 5. Ausencias respaldadas por recuentos",
+    "falta la sección: 6. Incidentes",
+    "falta la sección: 7. Interpretaciones",
+    "falta la sección: 8. Preguntas abiertas"
+  ],
+  "trace_head": "d58f548f2f49964876e551b3299bf36a064d6f56641b47c200ab4955e0dd415a"
+}

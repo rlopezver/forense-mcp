@@ -1,0 +1,15 @@
+{
+  "role": "informe",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 103.2,
+  "steps": 1,
+  "prompt_tokens": 11715,
+  "completion_tokens": 3317,
+  "repairs": 0,
+  "stop": "ok",
+  "problems": [],
+  "trace_head": "eb662d444f3418b87a76736082fcfccb7fe49264243c86fe222d34838c6b3002"
+}

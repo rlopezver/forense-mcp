@@ -1,0 +1,90 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Posible abuso de QEMU Guest Agent para establecer persistencia en el sistema",
+      "findings": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:50:11.481Z: Creación de directorio no estándar C:\\ProgramData\\LabSync mediante 'gspawn-win64-helper.exe' (Security.evtx, record_id 2340).",
+        "2026-10-22T10:50:11.481Z: Copia de 'whoami.exe' a 'C:\\ProgramData\\LabSync\\labsync.exe' mediante 'gspawn-win64-helper.exe' (Security.evtx, record_id 2382).",
+        "2026-10-22T10:50:11.481Z: Modificación de la clave de Registro HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run para agregar 'LabSync' (Security.evtx, record_id 2398).",
+        "2026-10-22T10:50:11.481Z: Modificación de la clave de Registro HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run para agregar 'LabHelper' (Security.evtx, record_id 2404).",
+        "2026-10-22T10:50:11.481Z: Ejecución de 'C:\\ProgramData\\LabSync\\labsync.exe' mediante 'gspawn-win64-helper.exe' (Security.evtx, record_id 2410)."
+      ],
+      "assessment": "La secuencia de eventos observados —creación de un directorio no estándar en C:\\ProgramData\\LabSync, copia de un binario legítimo de Windows (whoami.exe) a una ubicación no estándar, modificación de claves de persistencia en el Registro HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run para agregar entradas ('LabSync' y 'LabHelper') y posterior ejecución de 'labsync.exe'— es consistente con un patrón de ataque que busca establecer persistencia en el sistema. La ausencia de eventos de PowerShell (4104) en el intervalo de investigación refuerza la sospecha de que se evitó deliberadamente el uso de PowerShell para reducir la huella de detección. La confianza en la interpretación es alta debido a la correlación temporal y técnica de los hallazgos, aunque no se puede confirmar la naturaleza maliciosa sin analizar el contenido de los binarios 'labsync.exe' y 'helper.exe'.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    8,
+    9
+  ],
+  "open_questions": [
+    "¿Cuál es el contenido exacto de los binarios 'labsync.exe' y 'helper.exe' alojados en C:\\ProgramData\\LabSync? Sin acceso a su hash o contenido, no se puede determinar su naturaleza maliciosa o benigna.",
+    "¿Existen otras claves de persistencia en el Registro (por ejemplo, HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run) que no fueron incluidas en la evidencia analizada?",
+    "¿Hay evidencia de actividad de red asociada a los binarios 'labsync.exe' o 'helper.exe' durante la ventana de investigación? Los registros EVTX actuales no lo permiten verificar.",
+    "¿Por qué se observó una ausencia total de eventos de PowerShell (4104) en PowerShell-Operational.evtx dentro del intervalo de investigación? ¿Estaba deshabilitado el registro de PowerShell Script Block Logging?",
+    "¿Qué tareas programadas específicas fueron actualizadas en los eventos 4702 (record_id 2263 y 2264)? Sin detalles completos, no se puede descartar su uso para persistencia o ejecución de código malicioso.",
+    "¿Hay actividad sospechosa asociada a los usuarios 'NT AUTHORITY\\NETWORK SERVICE' o 'NT AUTHORITY\\LOCAL SERVICE' en otros registros EVTX no analizados en este triaje?"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "incidents": [],
+  "unrelated": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "open_questions": [
+    "¿Quién dirigió los comandos del QEMU guest agent (host de virtualización, automatización de laboratorio o proceso de colección de evidencias) y se puede correlacionar con el registro del hipervisor?",
+    "¿Qué contiene C:\\Users\\Public\\Documents\\Informes\\resumen.txt y se crearon otros archivos en esa carpeta (requiere imagen de disco o USN journal)?",
+    "¿Qué actividad de red realizó la máquina durante la ventana (requiere logs de firewall/DNS o captura de red)?",
+    "¿Qué son los 9 eventos 4104 de PowerShell-Operational fuera de la ventana y están relacionados con esta sesión?"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Actividad de inicio de sesión del usuario SYSTEM en Security.evtx durante la ventana de investigación",
+      "findings": [
+        0
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2163,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2171,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2173,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Inicio de sesión del usuario SYSTEM (NT AUTHORITY\\SYSTEM) en Security.evtx (record_id: 2100)",
+        "2026-10-22T10:49:44.800Z: Inicio de sesión del usuario SYSTEM (NT AUTHORITY\\SYSTEM) en Security.evtx (record_id: 2163)",
+        "2026-10-22T10:49:44.800Z: Inicio de sesión del usuario SYSTEM (NT AUTHORITY\\SYSTEM) en Security.evtx (record_id: 2171)",
+        "2026-10-22T10:49:44.800Z: Inicio de sesión del usuario SYSTEM (NT AUTHORITY\\SYSTEM) en Security.evtx (record_id: 2173)"
+      ],
+      "assessment": "La actividad de inicio de sesión del usuario SYSTEM es típica en sistemas Windows durante operaciones normales, especialmente en entornos con servicios o herramientas de virtualización en ejecución. No hay indicios en los hallazgos de que esta actividad sea anómala o no autorizada.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I2",
+      "title": "Creación de procesos del sistema en Security.evtx durante la ventana de investigación",
+      "findings": [
+        1
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2073,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2074,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2077,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Creación de proceso smss.exe en Security.evtx (record_id: 2070)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso csrss.exe en Security.evtx (record_id: 2073)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso wininit.exe en Security.evtx (record_id: 2074)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso services.exe en Security.evtx (record_id: 2077)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso svchost.exe en Security.evtx (record_id: 2100)"
+      ],
+      "assessment": "La creación de procesos como smss.exe, csrss.exe, wininit.exe, services.exe y svchost.exe es típica del arranque y funcionamiento normal de un sistema Windows. No hay indicios en los hallazgos de que esta actividad sea anómala.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I3",
+      "title": "Ejecución de herramientas de virtualización con privilegios elevados en Security.evtx",
+      "findings": [
+        2
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Creación de proceso qemu-ga.exe en Security.evtx (record_id: 2226)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso vdagent.exe en Security.evtx (record_id: 2237)",
+        "2026-10-22T10:46:51.171Z: Creación de proceso vdagentd.exe en Security.evtx (record_id: 2301)"
+      ],
+      "assessment": "La ejecución de qemu-ga.exe y vdagent.exe es compatible con la actividad de herramientas de virtualización legítimas como QEMU y Spice Agent. Sin embargo, su presencia debe ser validada con el contexto del entorno para confirmar si están autorizadas.",
+      "confidence": "alta"
+    },
+    {
+      "id": "I4",
+      "title": "Actividad de tareas programadas con nombres inusuales en Security.evtx",
+      "findings": [
+        3
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "2026-10-22T10:46:51.171Z: Tarea programada 'ExploitGuardPolicy' en Security.evtx (record_id: 2268)",
+        "2026-10-22T10:46:51.171Z: Tarea programada 'SignatureUpdate' en Security.evtx (record_id: 2269)",
+        "2026-10-22T10:46:51.171Z: Tarea programada con nombre genérico en Security.evtx (record_id: 2277)"
+      ],
+      "assessment": "La actividad de tareas programadas con nombres como 'ExploitGuardPolicy' y 'SignatureUpdate' podría ser sospechosa si no están autorizadas en el entorno. Se requiere verificación adicional para determinar su legitimidad.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    1,
+    4,
+    5,
+    6
+  ],
+  "open_questions": [
+    "¿Están autorizadas las herramientas de virtualización (qemu-ga.exe, vdagent.exe) en este sistema?",
+    "¿Qué tareas programadas específicas se ejecutaron fuera de lo habitual?",
+    "¿Hay actividad de red asociada a estos procesos que no se refleja en los logs disponibles?",
+    "¿Se ejecutaron comandos de PowerShell o cmd.exe fuera de la ventana de investigación?"
+  ]
+}

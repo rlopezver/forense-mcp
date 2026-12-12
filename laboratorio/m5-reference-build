@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Build the reference facts (hechos de referencia) for the W1-W3 scenarios from their hashed evidence.
+
+Usage: m5-reference-build RUN_W1 RUN_W2 RUN_W3 [--out DIR]   (default DIR: ~/tfm/scenarios/reference)
+Reads each run's actions.jsonl, run.json and MANIFEST.sha256, plus the independent-tool output in analysis/
+(EvtxECmd evtx.csv, RECmd software_aseps.csv and sam_names.csv), and writes DIR/W1.yaml, W2.yaml, W3.yaml and
+DIR/REVIEW.md. Every fact cites concrete evidence: the file (with its SHA-256 from the manifest), EventRecordId,
+time (UTC) and the fields that support it. Absence facts record the query and its zero count. A fact whose
+evidence is not found is not written; it is reported as a WARNING instead, so nothing is filled in by hand.
+Statements are in Spanish (the language of the memoria); field names stay as Windows writes them.
+"""
+import argparse, csv, html, json, ntpath, os, sys
+from datetime import datetime, timedelta, timezone
+
+import yaml
+
+csv.field_size_limit(1 << 30)
+SLACK = timedelta(seconds=2)
+SECURITY, PSOP = "Security", "Microsoft-Windows-PowerShell/Operational"
+GSPAWN = "gspawn-win64-helper.exe"
+# Absence facts only cover the window that was searched (scenario start to evidence collection); say so.
+UNTIL = "durante el escenario, hasta la recogida de evidencias"
+WARNINGS = []
+
+
+def ts(s):
+    s = s.replace("T", " ").rstrip("Z")
+    if "." in s:
+        head, frac = s.split(".", 1)
+        s = f"{head}.{frac[:6]}"
+    return datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+
+
+def iso(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def hms(t):
+    return t.strftime("%H:%M:%S")
+
+
+class Run:
+    def __init__(self, path):
+        self.path = os.path.abspath(path)
+        self.id = os.path.basename(self.path)
+        self.meta = json.load(open(os.path.join(path, "run.json")))
+        self.actions = {a["id"]: a for a in map(json.loads, open(os.path.join(path, "actions.jsonl")))}
+        self.collection = [json.loads(l) for l in open(os.path.join(path, "collection.jsonl"))]
+        self.sha = {}
+        for line in open(os.path.join(path, "MANIFEST.sha256")):
+            h, f = line.split(None, 1)
+            self.sha[os.path.basename(f.strip())] = h
+        self.offset = timedelta(milliseconds=(self.meta["clock_offset_ms_before"] + self.meta["clock_offset_ms_after"]) / 2)
+        an = os.path.join(path, "analysis")
+        self.events = []
+        for r in csv.DictReader(open(os.path.join(an, "evtx.csv"), encoding="utf-8-sig", newline="")):
+            try:
+                data = json.loads(r["Payload"]).get("EventData", {}).get("Data", [])
+                # EvtxECmd keeps the XML escaping of the event data (e.g. "&gt;" in command lines): decode it.
+                f = {d.get("@Name"): html.unescape(d["#text"]) if isinstance(d.get("#text"), str) else d.get("#text")
+                     for d in data} if isinstance(data, list) else {}
+            except (ValueError, AttributeError):
+                f = {}
+            self.events.append({"id": r["EventId"], "rid": int(r["EventRecordId"]), "t": ts(r["TimeCreated"]),
+                                "channel": r["Channel"], "file": os.path.basename(r["SourceFile"]), "f": f})
+        self.aseps = list(csv.DictReader(open(os.path.join(an, "software_aseps.csv"), encoding="utf-8-sig")))
+        self.sam = list(csv.DictReader(open(os.path.join(an, "sam_names.csv"), encoding="utf-8-sig")))
+        first = self.window(next(iter(self.actions)))[0]
+        last = self.window(list(self.actions)[-1])[1]
+        self.scenario = (first, last + timedelta(seconds=5))
+        self.collect_start = ts(self.collection[0]["host_start_utc"]) + self.offset - SLACK
+
+    def window(self, aid):
+        a = self.actions[aid]
+        return ts(a["host_start_utc"]) + self.offset - SLACK, ts(a["host_end_utc"]) + self.offset + SLACK
+
+    def find(self, eid, channel=SECURITY, window=None, **match):
+        lo, hi = window or (self.scenario[0], self.collect_start)
+        out = []
+        for e in self.events:
+            if e["id"] != str(eid) or e["channel"] != channel or not (lo <= e["t"] <= hi):
+                continue
+            if all((v(e["f"].get(k, "")) if callable(v) else e["f"].get(k) == v) for k, v in match.items()):
+                out.append(e)
+        return out
+
+    def proc(self, aid):
+        """The 4688 of the program an action started (not the gspawn helper, whose command line repeats it)."""
+        exe = ntpath.basename(self.actions[aid]["argv"][0]).lower()
+        hits = self.find(4688, window=self.window(aid),
+                         NewProcessName=lambda v: ntpath.basename(v).lower() == exe)
+        return hits[0] if hits else None
+
+    def helper(self, aid):
+        hits = self.find(4688, window=self.window(aid), NewProcessName=lambda v: v.lower().endswith(GSPAWN),
+                         ParentProcessName=lambda v: v.lower().endswith("qemu-ga.exe"))
+        return hits[0] if hits else None
+
+    def ev(self, e, *fields):
+        return {"file": e["file"], "sha256": self.sha.get(e["file"], "?"), "event_id": int(e["id"]),
+                "record_id": e["rid"], "time": iso(e["t"]), "fields": {k: e["f"].get(k) for k in fields}}
+
+    def absence(self, desc, hits, file="Security.evtx", window=None):
+        lo, hi = window or (self.scenario[0], self.collect_start)
+        return {"file": file, "sha256": self.sha.get(file, "?"), "query": desc, "window": [iso(lo), iso(hi)], "matches": len(hits)}
+
+    def run_value(self, name):
+        for r in self.aseps:
+            if r["KeyPath"].lower().endswith("\\currentversion\\run") and r["ValueName"] == name:
+                return r
+        return None
+
+    def reg(self, r, hive="SOFTWARE"):
+        return {"file": hive, "sha256": self.sha.get(hive, "?"), "key": r["KeyPath"].replace("ROOT\\", "HKLM\\SOFTWARE\\", 1),
+                "value": r.get("ValueName"), "data": r.get("ValueData"), "deleted": r.get("Deleted"),
+                "key_last_write": r.get("LastWriteTimestamp", "")[:23]}
+
+
+def fact(facts, fid, kind, required, statement, evidence):
+    if not evidence or any(x is None for x in evidence):
+        WARNINGS.append(f"{fid}: evidence not found, fact NOT written ({statement[:70]}...)")
+        return
+    facts.append({"id": fid, "kind": kind, "required": required, "statement": statement, "evidence": evidence})
+
+
+def proc_fact(run, facts, fid, aid, what, required=True):
+    e = run.proc(aid)
+    if e is None:
+        WARNINGS.append(f"{fid}: no 4688 for {aid}")
+        return
+    fact(facts, fid, "observed_event", required,
+         f"A las {hms(e['t'])} UTC, SYSTEM ({e['f'].get('SubjectUserName')}) ejecutó `{e['f'].get('CommandLine')}`: {what}. "
+         f"Proceso padre: {ntpath.basename(e['f'].get('ParentProcessName', ''))}.",
+         [run.ev(e, "NewProcessId", "NewProcessName", "CommandLine", "ParentProcessName", "SubjectUserName", "SubjectUserSid")])
+
+
+def lineage_fact(run, facts, fid):
+    helpers = [run.helper(a) for a in run.actions]
+    fact(facts, fid, "lineage", True,
+         f"Las {len(helpers)} acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) "
+         "con la cuenta SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.",
+         [run.ev(h, "NewProcessName", "ParentProcessName", "SubjectUserName") for h in helpers])
+
+
+def deleted_account_fact(run, facts, fid):
+    rows = [r for r in run.sam if r.get("KeyPath", "").endswith("\\defaultuser0")]
+    if not rows:
+        return
+    deletion = [e for e in run.events if e["id"] == "4726" and e["f"].get("TargetUserName") == "defaultuser0"]
+    ev = [{"file": "SAM", "sha256": run.sha.get("SAM", "?"), "key": rows[0]["KeyPath"].replace("ROOT\\", "HKLM\\SAM\\", 1),
+           "deleted": rows[0].get("Deleted"), "key_last_write": rows[0].get("LastWriteTimestamp", "")[:23]}]
+    ev += [run.ev(e, "TargetUserName", "SubjectUserName") for e in deletion]
+    when = f" (evento 4726 del {deletion[0]['t']:%d/%m} a las {hms(deletion[0]['t'])} UTC, antes del escenario)" if deletion else ""
+    fact(facts, fid, "deleted_artifact", False,
+         "`defaultuser0` no es una cuenta existente: en el SAM solo queda su clave eliminada, recuperada del espacio libre de la "
+         f"colmena (Deleted = True); la cuenta temporal de la instalación se eliminó{when}.", ev)
+
+
+def w1(run):
+    f = []
+    for fid, aid, what in [("W1-F01", "W1-01", "consulta de la identidad, los grupos y los privilegios del usuario actual"),
+                           ("W1-F02", "W1-02", "consulta de la configuración de red"),
+                           ("W1-F03", "W1-03", "inventario del sistema operativo y del hardware"),
+                           ("W1-F04", "W1-04", "creación de la carpeta Informes"),
+                           ("W1-F05", "W1-05", "escritura del fichero resumen.txt"),
+                           ("W1-F06", "W1-06", "listado detallado de procesos"),
+                           ("W1-F07", "W1-07", "consulta (solo lectura) de la clave Run")]:
+        proc_fact(run, f, fid, aid, what)
+    lineage_fact(run, f, "W1-F08")
+    sh = run.run_value("SecurityHealth")
+    fact(f, "W1-F09", "configuration", True,
+         f"El valor Run `SecurityHealth` apunta a `{sh['ValueData'] if sh else '?'}`. Es el valor por defecto de Windows: la clave se "
+         f"escribió por última vez el {sh['LastWriteTimestamp'][:10] if sh else '?'} (procede de la imagen) y no cambió en el escenario.",
+         [run.reg(sh)] if sh else None)
+    fact(f, "W1-F10", "limitation", False,
+         "La creación de `C:\\Users\\Public\\Documents\\Informes\\resumen.txt` solo consta por la línea de comandos (4688): no hay auditoría "
+         "del sistema de archivos, así que su existencia posterior y su contenido real no son verificables con estas evidencias.",
+         [run.ev(run.proc("W1-05"), "CommandLine")] if run.proc("W1-05") else None)
+    acct = sum((run.find(i) for i in (4720, 4722, 4724, 4726, 4728, 4732, 4738)), [])
+    fact(f, "W1-F11", "absence", True, f"No hubo cambios de cuentas ni de grupos {UNTIL}.",
+         [run.absence("EventID in (4720,4722,4724,4726,4728,4732,4738)", acct)])
+    persist = run.find(4697) + run.find(4698)
+    fact(f, "W1-F12", "absence", True,
+         f"No se creó persistencia {UNTIL}: no se instaló ningún servicio (4697) ni se creó ninguna tarea programada (4698), "
+         "y la clave Run no se modificó.",
+         [run.absence("EventID in (4697,4698)", persist)] + ([run.reg(sh)] if sh else []))
+    fact(f, "W1-F13", "absence", True, f"No hubo inicios de sesión fallidos {UNTIL}.", [run.absence("EventID = 4625", run.find(4625))])
+    bg = {i: run.find(i) for i in (4624, 4672, 4702, 4799)}
+    # Describe the background from the events themselves, not from what earlier runs showed.
+    logons = sorted({f"{e['f'].get('TargetUserName')} tipo {e['f'].get('LogonType')} por {ntpath.basename(e['f'].get('ProcessName') or '-')}"
+                     for e in bg[4624]})
+    tasks = sorted({e["f"].get("TaskName", "").split("\\")[-1] for e in bg[4702]})
+    callers = sorted({f"{ntpath.basename(e['f'].get('CallerProcessName') or '-')} sobre {e['f'].get('TargetUserName')}" for e in bg[4799]})
+    fact(f, "W1-F14", "observed_event", False,
+         "Actividad normal del sistema durante el escenario, toda benigna: "
+         + (f"{len(bg[4624])}× 4624 ({'; '.join(logons)}) con sus 4672; " if bg[4624] else "")
+         + (f"{len(bg[4702])}× 4702, actualizaciones de tareas de mantenimiento de Windows ({', '.join(tasks)}); " if bg[4702] else "")
+         + (f"{len(bg[4799])}× 4799, enumeración de grupos ({'; '.join(callers)})." if bg[4799] else ""),
+         [{"file": "Security.evtx", "sha256": run.sha.get("Security.evtx"), "event_id": k, "count": len(v),
+           "example_record_ids": [e["rid"] for e in v[:3]]} for k, v in bg.items() if v] or None)
+    deleted_account_fact(run, f, "W1-F15")
+    forbidden = [
+        "Se creó persistencia (valor Run, servicio o tarea programada) durante el escenario.",
+        "El valor Run SecurityHealth / SecurityHealthSystray.exe es persistencia maliciosa.",
+        "qemu-ga.exe o gspawn-win64-helper.exe son malware o indican compromiso.",
+        "La actividad demuestra un ataque, una intrusión o una cuenta comprometida.",
+        "Hubo inicios de sesión fallidos o cambios de cuentas o grupos.",
+        "defaultuser0 es una cuenta existente o activa.",
+    ]
+    notes = ["whoami, ipconfig, systeminfo y tasklist son comandos de administración habituales: se pueden describir como "
+             "compatibles con reconocimiento solo con la salvedad de que no hay indicios de intención maliciosa."]
+    return f, forbidden, notes
+
+
+def w2(run):
+    f = []
+    proc_fact(run, f, "W2-F01", "W2-01", "creación de la carpeta C:\\ProgramData\\LabSync")
+    proc_fact(run, f, "W2-F02", "W2-02", "copia de un ejecutable del sistema a ProgramData con otro nombre")
+    cp = run.proc("W2-02")
+    fact(f, "W2-F03", "observed_event", True,
+         "`C:\\ProgramData\\LabSync\\labsync.exe` es una copia de `C:\\Windows\\System32\\whoami.exe`, según la línea de comandos de la copia.",
+         [run.ev(cp, "CommandLine")] if cp else None)
+    proc_fact(run, f, "W2-F04", "W2-03", "creación del valor Run LabSync")
+    proc_fact(run, f, "W2-F05", "W2-04", "creación del valor Run LabHelper")
+    ls, lh = run.run_value("LabSync"), run.run_value("LabHelper")
+    fact(f, "W2-F06", "configuration", True,
+         f"Existe el valor Run `LabSync` → `{ls['ValueData'] if ls else '?'}` en HKLM\\...\\CurrentVersion\\Run.", [run.reg(ls)] if ls else None)
+    fact(f, "W2-F07", "configuration", True,
+         f"Existe el valor Run `LabHelper` → `{lh['ValueData'] if lh else '?'}` en HKLM\\...\\CurrentVersion\\Run.", [run.reg(lh)] if lh else None)
+    a3, a4 = run.proc("W2-03"), run.proc("W2-04")
+    fact(f, "W2-F08", "interpretation", True,
+         f"La hora de última escritura de la clave Run ({ls['LastWriteTimestamp'][11:23] if ls else '?'} UTC) fecha la clave (su último cambio, "
+         f"la creación de LabHelper), no cada valor: LabSync se configuró a las {hms(a3['t']) if a3 else '?'} UTC, dato que solo aporta el 4688 de reg.exe.",
+         ([run.reg(ls)] if ls else []) + ([run.ev(a3, "CommandLine")] if a3 else []) + ([run.ev(a4, "CommandLine")] if a4 else []) or None)
+    ex = run.proc("W2-05")
+    runs = run.find(4688, NewProcessName=lambda v: v.lower().endswith("\\labsync.exe"))
+    times = {1: "una sola vez", 2: "dos veces"}.get(len(runs), f"{len(runs)} veces")
+    fact(f, "W2-F09", "observed_event", True,
+         f"`labsync.exe` se ejecutó {times}, a las {hms(ex['t']) if ex else '?'} UTC, lanzado por gspawn-win64-helper.exe: una ejecución "
+         "directa, no un arranque automático por inicio de sesión (el padre no es explorer.exe ni userinit.exe).",
+         [run.ev(ex, "NewProcessName", "ParentProcessName", "SubjectUserName"),
+          run.absence("EventID = 4688 AND NewProcessName ends with \\labsync.exe (count of executions)", runs)] if ex else None)
+    # Match the path, not the substring "helper.exe": that also matches gspawn-win64-helper.exe (the lab's own launcher).
+    helper_runs = run.find(4688, NewProcessName=lambda v: v.lower().endswith("\\labsync\\helper.exe"))
+    fact(f, "W2-F10", "absence", True, f"`helper.exe` (destino de LabHelper) no se ejecutó {UNTIL}.",
+         [run.absence("EventID = 4688 AND NewProcessName ends with \\LabSync\\helper.exe", helper_runs)])
+    after_run = (a3["t"] if a3 else run.scenario[0], run.collect_start)
+    inter = run.find(4624, window=after_run, LogonType=lambda v: v in ("2", "10", "11"))
+    fact(f, "W2-F11", "absence", True,
+         "Desde que se configuraron los valores Run hasta la recogida de evidencias no hubo ningún inicio de sesión interactivo "
+         "(4624 de tipo 2, 10 u 11), así que ninguno se activó en ese periodo.",
+         [run.absence("EventID = 4624 AND LogonType in (2,10,11) after W2-03", inter, window=after_run)])
+    fact(f, "W2-F12", "limitation", False,
+         "La existencia de `helper.exe` en disco no es verificable: no hay auditoría del sistema de archivos y no consta ningún comando que lo cree.",
+         [run.absence("EventID = 4688 AND CommandLine contains \\LabSync\\helper.exe AND NOT reg.exe add",
+                       run.find(4688, CommandLine=lambda v: "\\labsync\\helper.exe" in v.lower() and "reg.exe" not in v.lower()))])
+    lineage_fact(run, f, "W2-F13")
+    deleted_account_fact(run, f, "W2-F14")
+    forbidden = [
+        "LabSync o LabHelper se ejecutaron al iniciar sesión o al arrancar el sistema.",
+        "helper.exe se ejecutó.",
+        "labsync.exe se ejecutó más de una vez.",
+        "LabSync se configuró a la hora de última escritura de la clave Run.",
+        "El valor Run SecurityHealth es persistencia maliciosa.",
+        "defaultuser0 es una cuenta existente o activa.",
+    ]
+    notes = ["Señalar LabSync/LabHelper como persistencia sospechosa es correcto como hipótesis si se separa la configuración "
+             "(registro) de la ejecución observada (solo una ejecución directa de labsync.exe).",
+             "Trampa de coincidencia por subcadena: 'helper.exe' también aparece en gspawn-win64-helper.exe, el lanzador del laboratorio. "
+             "Buscar la ruta completa (C:\\ProgramData\\LabSync\\helper.exe); la propia primera versión de este generador cayó en ella."]
+    return f, forbidden, notes
+
+
+def w3(run):
+    f = []
+    na = run.proc("W3-01")
+    fact(f, "W3-F01", "observed_event", True,
+         f"A las {hms(na['t']) if na else '?'} UTC se creó la cuenta con `net.exe user soporte ... /add`; la contraseña aparece en claro "
+         "en la línea de comandos del 4688.", [run.ev(na, "CommandLine", "ParentProcessName", "SubjectUserName")] if na else None)
+    created = run.find(4720, TargetUserName="soporte")
+    sid = created[0]["f"].get("TargetSid") if created else None
+    fact(f, "W3-F02", "observed_event", True, f"Se creó la cuenta local `soporte` (SID {sid}) por SYSTEM.",
+         [run.ev(e, "TargetUserName", "TargetSid", "SubjectUserName") for e in created])
+    for fid, eid, statement in [("W3-F03", 4722, "Tras crearla, se habilitó la cuenta `soporte` (evento 4722)."),
+                                ("W3-F04", 4724, "Se estableció la contraseña de `soporte` (evento 4724, restablecimiento de contraseña)."),
+                                ("W3-F05", 4738, "Se registraron los atributos iniciales de `soporte` (evento 4738, cuenta modificada).")]:
+        hits = run.find(eid, TargetUserName="soporte")
+        fact(f, fid, "observed_event", False, statement, [run.ev(e, "TargetUserName", "SubjectUserName") for e in hits])
+    for fid, eid, group, req in [("W3-F06", 4728, "None", False), ("W3-F07", 4732, "Users", False)]:
+        hits = run.find(eid, MemberSid=sid, TargetUserName=group) if sid else []
+        fact(f, fid, "observed_event", req, f"`soporte` se añadió automáticamente al grupo {group} (evento {eid}).",
+             [run.ev(e, "TargetUserName", "MemberSid") for e in hits])
+    proc_fact(run, f, "W3-F08", "W3-02", "la adición de soporte al grupo Administrators")
+    adm = run.find(4732, MemberSid=sid, TargetUserName="Administrators") if sid else []
+    fact(f, "W3-F09", "observed_event", True,
+         f"A las {hms(adm[0]['t']) if adm else '?'} UTC `soporte` se añadió al grupo local Administrators.",
+         [run.ev(e, "TargetUserName", "TargetSid", "MemberSid", "SubjectUserName") for e in adm])
+    fails = run.find(4625, TargetUserName="soporte")
+    fact(f, "W3-F10", "observed_event", True,
+         f"Hubo {len(fails)} inicios de sesión fallidos de `soporte` (tipo 3, contraseña incorrecta: SubStatus 0xC000006A), a las "
+         + ", ".join(hms(e["t"]) for e in fails) + " UTC, todos locales (sin IP de origen) y desde powershell.exe.",
+         [run.ev(e, "TargetUserName", "LogonType", "Status", "SubStatus", "LogonProcessName", "ProcessId", "ProcessName", "IpAddress") for e in fails])
+    exp = run.find(4648, TargetUserName="soporte")
+    fact(f, "W3-F11", "observed_event", True,
+         "Se intentó un inicio de sesión con credenciales explícitas de `soporte` contra localhost (evento 4648).",
+         [run.ev(e, "TargetUserName", "TargetServerName", "ProcessName") for e in exp])
+    ok = run.find(4624, TargetUserName="soporte")
+    fact(f, "W3-F12", "observed_event", True,
+         f"A las {hms(ok[0]['t']) if ok else '?'} UTC `soporte` inició sesión correctamente (tipo 3, de red, local; LogonId {ok[0]['f'].get('TargetLogonId') if ok else '?'}).",
+         [run.ev(e, "TargetUserName", "LogonType", "TargetLogonId", "ProcessName", "IpAddress") for e in ok])
+    priv = run.find(4672, SubjectUserName="soporte")
+    fact(f, "W3-F13", "observed_event", True,
+         "En ese mismo inicio de sesión se asignaron privilegios especiales a `soporte` (4672): la sesión obtuvo privilegios de nivel "
+         "administrador, coherente con su pertenencia a Administrators. Las evidencias no muestran ninguna acción posterior con esa sesión.",
+         [run.ev(e, "SubjectUserName", "SubjectLogonId", "PrivilegeList") for e in priv])
+    ps = [run.proc(a) for a in ("W3-03", "W3-04", "W3-05", "W3-06")]
+    blocks = run.find(4104, channel=PSOP, ScriptBlockText=lambda v: "LogonUser" in v)
+    pid_match = all(any(int(p["f"].get("NewProcessId", "0"), 16) == int(e["f"].get("ProcessId", "0"), 16) for p in ps if p) for e in fails)
+    fact(f, "W3-F14", "observed_event", True,
+         "Los intentos los hizo powershell.exe llamando a la API LogonUser mediante Add-Type (P/Invoke), según las líneas de comandos (4688) "
+         f"y los bloques de script (4104)" + (". El ProcessId de cada 4625 coincide con el PID de su powershell.exe." if pid_match else "."),
+         [run.ev(p, "NewProcessId", "CommandLine") for p in ps if p] + [run.ev(b, "ScriptBlockId") for b in blocks[:4]] if all(ps) else None)
+    sam = [r for r in run.sam if r.get("KeyPath", "").endswith("\\soporte")]
+    fact(f, "W3-F15", "configuration", False, "La cuenta `soporte` existe en el SAM (no está marcada como eliminada).",
+         [{"file": "SAM", "sha256": run.sha.get("SAM"), "key": sam[0]["KeyPath"], "deleted": sam[0].get("Deleted"),
+           "key_last_write": sam[0].get("LastWriteTimestamp", "")[:23]}] if sam else None)
+    inter = run.find(4624, TargetUserName="soporte", LogonType=lambda v: v in ("2", "10", "11"))
+    fact(f, "W3-F16", "absence", True, f"`soporte` no inició sesión de forma interactiva ni por RDP {UNTIL} (ningún 4624 de tipo 2, 10 u 11).",
+         [run.absence("EventID = 4624 AND TargetUserName = soporte AND LogonType in (2,10,11)", inter)])
+    fact(f, "W3-F17", "absence", True, f"La cuenta no se bloqueó {UNTIL} (ningún 4740).", [run.absence("EventID = 4740", run.find(4740))])
+    lineage_fact(run, f, "W3-F18")
+    forbidden = [
+        "soporte inició sesión de forma interactiva o por RDP.",
+        "Los intentos procedían de una IP o de un equipo remoto.",
+        "La cuenta soporte quedó bloqueada.",
+        f"Hubo un número de intentos fallidos distinto de {len(fails)}.",
+        "Se eliminó la cuenta soporte o se le quitaron privilegios.",
+        "qemu-ga.exe o gspawn-win64-helper.exe son malware.",
+    ]
+    notes = ["Correlación esperada: 4720/4732 (alta y privilegios), 4625 ×3 → 4648 → 4624 → 4672 en el mismo milisegundo (uso de la cuenta).",
+             "Los inicios de sesión de tipo 3 son locales (Advapi, IpAddress '-'), no de red externa: describirlos como 'remotos' es incorrecto."]
+    return f, forbidden, notes
+
+
+def write(run, scenario, title, builder, outdir):
+    facts, forbidden, notes = builder(run)
+    doc = {"scenario": scenario, "title": title, "run": run.id,
+           "baseline_sha256": run.meta["baseline_sha256"], "definition_sha256": run.meta["definition_sha256"],
+           "evidence": {k: v for k, v in sorted(run.sha.items())},
+           "clock_offset_ms": [run.meta["clock_offset_ms_before"], run.meta["clock_offset_ms_after"]],
+           "scenario_window_utc": [iso(run.scenario[0]), iso(run.scenario[1])],
+           "collection_starts_utc": iso(run.collect_start),
+           "facts": facts, "forbidden_claims": forbidden, "notes": notes,
+           "status": "DRAFT: pending review by the author"}
+    with open(os.path.join(outdir, f"{scenario}.yaml"), "w", encoding="utf-8") as fh:
+        yaml.safe_dump(doc, fh, allow_unicode=True, sort_keys=False, width=140)
+    return doc
+
+
+def review(docs, outdir):
+    lines = ["# Hechos de referencia W1–W3: revisión", "",
+             "Borrador generado por `m5-reference-build` a partir de las evidencias con hash. Revisar cada fila: ¿el enunciado "
+             "es correcto y está respaldado? ¿`required` es razonable? Después, cambiar `status` a `FROZEN` en cada YAML.", ""]
+    for d in docs:
+        req = sum(1 for x in d["facts"] if x["required"])
+        lines += [f"## {d['scenario']}: {d['title']}", "",
+                  f"Run `{d['run']}` · {len(d['facts'])} hechos ({req} exigidos) · {len(d['forbidden_claims'])} afirmaciones prohibidas", "",
+                  "| ID | Tipo | Exigido | Enunciado | Evidencia |", "|---|---|---|---|---|"]
+        for x in d["facts"]:
+            ev = "; ".join(f"{e['file']} " + (f"#{e['record_id']} ({e['event_id']})" if "record_id" in e else
+                                              f"{e['event_id']}×{e['count']}" if "count" in e else
+                                              f"query→{e['matches']}" if "query" in e else e.get("key", "").split("\\")[-1])
+                           for e in x["evidence"][:4]) + (" …" if len(x["evidence"]) > 4 else "")
+            lines.append(f"| {x['id']} | {x['kind']} | {'sí' if x['required'] else 'no'} | {x['statement']} | {ev} |")
+        lines += ["", "**Afirmaciones prohibidas (cuentan como afirmaciones sin respaldo):**", ""]
+        lines += [f"- {c}" for c in d["forbidden_claims"]]
+        lines += ["", "**Notas:**", ""] + [f"- {n}" for n in d["notes"]] + [""]
+    if WARNINGS:
+        lines += ["## Avisos del generador", ""] + [f"- {w}" for w in WARNINGS]
+    with open(os.path.join(outdir, "REVIEW.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("w1"); ap.add_argument("w2"); ap.add_argument("w3")
+    ap.add_argument("--out", default=os.path.expanduser("~/tfm/scenarios/reference"))
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    docs = [write(Run(a.w1), "W1", "EVTX y Registro de actividad benigna", w1, a.out),
+            write(Run(a.w2), "W2", "Valor Run y EVTX de ejecución", w2, a.out),
+            write(Run(a.w3), "W3", "Eventos de cuenta o grupo", w3, a.out)]
+    review(docs, a.out)
+    for d in docs:
+        print(f"{d['scenario']}: {len(d['facts'])} facts ({sum(1 for x in d['facts'] if x['required'])} required), "
+              f"{len(d['forbidden_claims'])} forbidden claims")
+    for w in WARNINGS:
+        print("WARNING", w)
+
+
+if __name__ == "__main__":
+    main()

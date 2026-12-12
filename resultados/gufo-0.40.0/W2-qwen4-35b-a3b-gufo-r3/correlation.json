@@ -1,0 +1,97 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Persistencia mediante claves Run y ejecución de binario copiado (whoami.exe → labsync.exe) orquestada a través de QEMU Guest Agent en WS-LAB01",
+      "findings": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:52:23.564Z — qemu-ga.exe lanza gspawn-win64-helper.exe con 'cmd.exe /c mkdir C:\\ProgramData\\LabSync' como SYSTEM.",
+        "10:52:29.398Z — cmd.exe hijo de gspawn-win64-helper.exe ejecuta 'copy /y C:\\Windows\\System32\\whoami.exe C:\\ProgramData\\LabSync\\labsync.exe'.",
+        "10:52:34.996Z — reg.exe añade valor LabSync=C:\\ProgramData\\LabSync\\labsync.exe en HKLM\\…\\CurrentVersion\\Run.",
+        "10:52:40.595Z — reg.exe añade valor LabHelper=C:\\ProgramData\\LabSync\\helper.exe en la misma clave Run.",
+        "10:52:40.603Z — Última escritura confirmada en el hive SOFTWARE para ambos valores.",
+        "10:52:46.201Z — Se ejecuta C:\\ProgramData\\LabSync\\labsync.exe (hijo de gspawn-win64-helper.exe)."
+      ],
+      "assessment": "Interpretación: la secuencia completa (creación de directorio → copia de whoami.exe renombrado como labsync.exe → registro de dos entradas de persistencia en Run → ejecución del binario copiado) es consistente con una técnica de persistencia basada en LOLBin y rutas no estándar bajo C:\\ProgramData, ejecutada de forma remota a través del canal del hipervisor QEMU Guest Agent. La ausencia de otros mecanismos de persistencia (servicios, tareas programadas, cuentas nuevas) y la ausencia de actividad de PowerShell dentro de la ventana refuerzan que las claves Run constituyen el único mecanismo observado. No obstante, la nomenclatura ('LabSync', 'LabHelper', host 'WS-LAB01') sugiere fuertemente un entorno de laboratorio o ejercicio controlado; sin embargo, desde una perspectiva puramente forense, los indicadores técnicos son compatibles tanto con una simulación como con una intrusión real. No se pudo verificar el hash del binario copiado ni confirmar si helper.exe fue efectivamente creado.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    1
+  ],
+  "open_questions": [
+    "¿Quién emitió las órdenes a través de qemu-ga.exe (acceso al canal del hipervisor)?",
+    "¿Se creó y ejecutó realmente C:\\ProgramData\\LabSync\\helper.exe o solo se registró en Run?",
+    "¿El binario labsync.exe es efectivamente una copia de whoami.exe (verificar hash) o fue modificado?",
+    "¿Qué ocurrió con los 9 eventos 4104 de PowerShell-Operational y los 930 eventos de Security fuera de la ventana de investigación?"
+  ]
+}

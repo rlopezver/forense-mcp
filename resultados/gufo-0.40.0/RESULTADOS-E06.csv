@@ -1,0 +1,13 @@
+caso,modelo,rep,min,segundos,turnos,llamadas,tokens_gen,hallazgos,exigidos_auto,todos_auto,padre,candidatos,citas_invalidas,sin_respaldo,solo_recuento,exigidos_campos,citas_con_campos,campos_contradichos,dir
+W1,qwen4-35b-a3b,1,1.2,70.8,5,8,3735,12,9/12,10/14,0,3,0,0,4,0,0,0,W1-qwen4-35b-a3b-gufo-r1
+W1,qwen4-35b-a3b,2,1.2,72.3,5,8,3735,12,9/12,10/14,0,3,0,0,4,0,0,0,W1-qwen4-35b-a3b-gufo-r2
+W1,qwen4-35b-a3b,3,0.8,48.4,5,8,3735,12,9/12,10/14,0,3,0,0,4,0,0,0,W1-qwen4-35b-a3b-gufo-r3
+W2,qwen4-35b-a3b,1,1.2,72.8,6,8,4506,11,10/12,10/13,0,1,0,0,2,0,0,0,W2-qwen4-35b-a3b-gufo-r1
+W2,qwen4-35b-a3b,2,0.8,47.0,6,8,4506,11,10/12,10/13,0,1,0,0,2,0,0,0,W2-qwen4-35b-a3b-gufo-r2
+W2,qwen4-35b-a3b,3,1.2,71.2,6,8,4506,11,10/12,10/13,0,1,0,0,2,0,0,0,W2-qwen4-35b-a3b-gufo-r3
+W3,qwen4-35b-a3b,1,1.4,83.7,7,9,4362,12,10/12,14/18,0,0,0,0,0,0,0,0,W3-qwen4-35b-a3b-gufo-r1
+W3,qwen4-35b-a3b,2,1.4,84.0,7,9,4362,12,10/12,14/18,0,0,0,0,0,0,0,0,W3-qwen4-35b-a3b-gufo-r2
+W3,qwen4-35b-a3b,3,0.9,55.1,7,9,4362,12,10/12,14/18,0,0,0,0,0,0,0,0,W3-qwen4-35b-a3b-gufo-r3
+W4b,qwen4-35b-a3b,1,2.3,136.4,7,10,5633,11,12/14,13/16,0,0,0,0,2,0,0,0,W4b-qwen4-35b-a3b-gufo-r1
+W4b,qwen4-35b-a3b,2,2.2,130.3,5,8,3910,17,13/14,13/16,0,0,0,1,1,0,0,0,W4b-qwen4-35b-a3b-gufo-r2
+W4b,qwen4-35b-a3b,3,0.9,55.9,5,8,3910,17,13/14,13/16,0,0,0,1,1,0,0,0,W4b-qwen4-35b-a3b-gufo-r3

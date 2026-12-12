@@ -1,0 +1,3 @@
+scenarios  model                     turns  reading tok/s  generation tok/s  reading %  generation %
+W1-W3      qwen4-35b-a3b-gufo           40           3051              83.6         30            70
+W4b        qwen4-35b-a3b-gufo           12           2813              86.4         45            55

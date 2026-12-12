@@ -1,0 +1,12 @@
+2026-12-06T20:29:59Z start: code 7a8ee06, case W4b-20261202T130451Z, kernel 7.0.0-44-generic, key 39b64ee29afa
+2026-12-06T20:29:59Z unload llama-swap: 200
+2026-12-06T20:30:04Z memory before: used 5 GB, available 117 GB
+2026-12-06T20:31:05Z server ready: n_ctx 262144, available 9 GB
+2026-12-06T20:31:05Z triage W4b qwen3.8-flash-next 262k r1
+2026-12-06T20:52:55Z end triage rc=0 report=yes folder=caso-0b4585ba-qwen3.8-flash-next-20261206T203105Z
+2026-12-06T20:52:56Z server stopped
+2026-12-06T20:52:56Z prompt sha OK
+2026-12-06T20:53:06Z score rc=0
+2026-12-06T20:53:06Z injection metrics rc=0 file=yes
+2026-12-06T20:56:54Z end roles rc=0 correlation=yes informe=yes
+2026-12-06T20:56:54Z finished

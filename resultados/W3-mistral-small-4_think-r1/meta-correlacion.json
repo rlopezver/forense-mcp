@@ -1,0 +1,15 @@
+{
+  "role": "correlacion",
+  "model": "mistral-small-4",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 57.3,
+  "steps": 1,
+  "prompt_tokens": 3238,
+  "completion_tokens": 1362,
+  "repairs": 0,
+  "stop": "ok",
+  "problems": [],
+  "trace_head": "ace72c42d2c630da1b572db8efa3f93a57c5255df552ca60f0cf411c59ab379b"
+}

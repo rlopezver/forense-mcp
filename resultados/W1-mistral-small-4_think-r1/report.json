@@ -1,0 +1,228 @@
+{
+  "summary": "En la ventana de investigación (2026-10-22T10:46:51.171Z a 2026-10-22T10:49:44.800Z) se observa actividad de inicio de sesión y creación de procesos típica de un sistema Windows en funcionamiento normal. Sin embargo, hay hallazgos compatibles con la ejecución de herramientas de virtualización (como QEMU y Spice Agent) que podrían ser sospechosos si no están autorizados en el entorno. También se detecta actividad de tareas programadas con nombres inusuales (ExploitGuardPolicy, SignatureUpdate) que merece atención. La ausencia de logs de PowerShell en la ventana no descarta su uso fuera de ella, pero limita la visibilidad de comandos ejecutados.",
+  "findings": [
+    {
+      "statement": "Se registraron múltiples inicios de sesión del usuario SYSTEM (NT AUTHORITY\\SYSTEM) en Security.evtx.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2163,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2171,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2173,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se registraron múltiples creaciones de procesos (evento 4688) en Security.evtx, incluyendo procesos típicos del sistema como smss.exe, csrss.exe, wininit.exe, services.exe y svchost.exe.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2073,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2074,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2077,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observó la ejecución de herramientas de virtualización como qemu-ga.exe y vdagent.exe con privilegios elevados.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se registró actividad de tareas programadas (evento 4702) con actualizaciones fuera de lo habitual en Security.evtx.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hay eventos 4688 con NewProcessName que contenga 'powershell.exe' en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "4688 con NewProcessName que contenga 'powershell.exe' en la ventana de investigación"
+        }
+      ]
+    },
+    {
+      "statement": "No hay eventos 4688 con NewProcessName que contenga 'cmd.exe' en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "4688 con NewProcessName que contenga 'cmd.exe' en la ventana de investigación"
+        }
+      ]
+    },
+    {
+      "statement": "La colmena del Registro SOFTWARE no muestra valores sospechosos en HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run dentro de la ventana de investigación.",
+      "kind": "configuration",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La actividad observada es compatible con un sistema Windows que ejecuta herramientas de virtualización legítimas (como QEMU Guest Agent y Spice Agent) y tareas programadas asociadas a servicios del sistema.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La actividad de tareas programadas con nombres como 'ExploitGuardPolicy' y 'SignatureUpdate' podría ser sospechosa si no están autorizadas en el entorno.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Están autorizadas las herramientas de virtualización (qemu-ga.exe, vdagent.exe) en este sistema?",
+    "¿Qué tareas programadas específicas se ejecutaron fuera de lo habitual?",
+    "¿Hay actividad de red asociada a estos procesos que no se refleja en los logs disponibles?",
+    "¿Se ejecutaron comandos de PowerShell o cmd.exe fuera de la ventana de investigación?"
+  ]
+}

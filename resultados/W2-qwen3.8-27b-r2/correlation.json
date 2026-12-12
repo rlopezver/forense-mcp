@@ -1,0 +1,126 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Secuencia de establecimiento y persistencia ejecutada vía qemu-ga.exe como LocalSystem",
+      "findings": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        10
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:52:23.564: qemu-ga.exe lanza gspawn-win64-helper.exe, que ejecuta cmd.exe para crear C:\\ProgramData\\LabSync.",
+        "10:52:29: Se ejecuta cmd.exe para copiar C:\\Windows\\System32\\whoami.exe a C:\\ProgramData\\LabSync\\labsync.exe.",
+        "10:52:34.996: reg.exe añade el valor LabSync a la clave Run apuntando a C:\\ProgramData\\LabSync\\labsync.exe.",
+        "10:52:40.595: reg.exe añade el valor LabHelper a la clave Run apuntando a C:\\ProgramData\\LabSync\\helper.exe.",
+        "10:52:46.201: Se ejecuta C:\\ProgramData\\LabSync\\labsync.exe como LocalSystem, con padre gspawn-win64-helper.exe."
+      ],
+      "assessment": "Interpretación: La secuencia de creación de directorio, copia de un binario legítimo (whoami.exe) renombrado, establecimiento de persistencia en el Registro (Run) y ejecución inmediata como SYSTEM a través del canal del guest agent constituye un patrón de establecimiento. Aunque el contexto de laboratorio (nombres LabSync/LabHelper) sugiere posible automatización legítima, las técnicas empleadas (LOLBIN, persistencia Run, ejecución privilegiada vía guest agent) son idénticas a las de malware y no se puede determinar el origen de los comandos desde estas evidencias.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    7,
+    8,
+    9,
+    11
+  ],
+  "open_questions": [
+    "Quién o qué envió los comandos a qemu-ga.exe: automatización del host del laboratorio (legítimo) o un actor con acceso al hipervisor (abuso del guest agent)?",
+    "¿Existe C:\\ProgramData\\LabSync\\helper.exe en disco y qué contiene? No se observa su creación en la ventana.",
+    "¿Es labsync.exe byte a byte idéntico a whoami.exe (verificación por hash) o es un binario distinto con nombre de LOLBIN?",
+    "Qué hace labsync.exe en ejecución (red, archivos, procesos hijos) una vez finalizada la ventana de investigación?",
+    "Las entradas Run LabSync/LabHelper son esperadas por la política del laboratorio o constituyen persistencia no autorizada?"
+  ]
+}

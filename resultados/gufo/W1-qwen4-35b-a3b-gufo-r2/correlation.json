@@ -1,0 +1,170 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Arranque del sistema WS-LAB01 y posterior operación de inventario remoto vía QEMU Guest Agent",
+      "findings": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2098,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2227,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2238,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2388,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2416,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2437,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2359,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2427,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "Inicio de la ventana (≈10:46:51Z): cadena de arranque típica (smss.exe → csrss.exe → wininit.exe → services.exe → lsass.exe) e inicios de sesión de servicio tipo 5.",
+        "Post-arranque: qemu-ga.exe se inicia como servicio desde services.exe con línea de comandos \"C:\\Program Files\\Qemu-ga\\qemu-ga.exe\" -d --retry-path; se observan también Spice Agent (vdservice.exe, vdagent.exe) y Virtio-Win (blnsvr.exe).",
+        "Durante el arranque: tareas programadas estándar de Windows son actualizadas por el propio sistema (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, UpdateOrchestrator, PcaPatchDbTask, SoftwareProtectionPlatform\\SvcRestartTask).",
+        "10:49:03 – 10:49:41Z: qemu-ga.exe ejecuta a través de gspawn-win64-helper.exe una secuencia de reconocimiento/inventario: whoami /all, ipconfig /all, systeminfo, mkdir C:\\Users\\Public\\Documents\\Informes, echo resumen.txt, tasklist /v, reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run."
+      ],
+      "assessment": "Interpretación: El sistema WS-LAB01 es una máquina virtual bajo QEMU cuyo arranque es completamente normal. La actividad posterior observada —comandos de inventario lanzados por qemu-ga.exe vía gspawn-win64-helper.exe— es consistente con una operación legítima de gestión remota desde el hipervisor o del propio proceso de adquisición de evidencias. No se detectan indicios de compromiso dentro de la ventana: ausencia de inicios de sesión interactivos o fallidos, sin creación/modificación de cuentas ni grupos, sin servicios o tareas no estándar, sin scripts PowerShell en la ventana, y la clave Run solo contiene el valor benigno SecurityHealth con fecha anterior a la ventana. La confianza global es media-alta dentro de los límites señalados en el hallazgo 9.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    9
+  ],
+  "open_questions": [
+    "¿Quién operaba el hipervisor que envió las órdenes al QEMU Guest Agent (whoami/ipconfig/systeminfo/tasklist/reg query y la creación del informe)?",
+    "¿Qué causó los 9 eventos 4104 de PowerShell-Operational.evtx previos a la ventana de investigación?",
+    "¿Existe actividad previa al arranque (fuera de la ventana) que indique compromiso previo en la imagen del sistema?"
+  ]
+}

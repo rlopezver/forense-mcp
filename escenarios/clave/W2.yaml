@@ -1,0 +1,301 @@
+scenario: W2
+title: Valor Run y EVTX de ejecución
+run: W2-20261022T105012Z
+baseline_sha256: cc55ea9020db78c5401c5f14244c8ebd3025e53f0f043ddcc5f298dc6ca342b0
+definition_sha256: fabd6f506dae331c9cff10c8dbac85170cb1ea8d70e657004044e97c963f8064
+evidence:
+  Application.evtx: e77877bfa2c819c02f230fa7865a30b0b102be4ea77a53b128a6918d8639e527
+  PowerShell-Operational.evtx: 7f017cf02e221ad6add04611fcb40e9e318a0eb819896116bf01beb81895b9b9
+  SAM: 10326bfb707c1a8c3c3c40f2642fd07d76444b3114813d07476541c2e1797baa
+  SOFTWARE: 362d308763cd10cf1e3825a8d921a91c53544e97febbe9a0a15b7bffd2cfb67b
+  SYSTEM: 0e307beaf3c9618930227beb75a6bc9136dd23859c5241f89340ba5a7ce313cc
+  Security.evtx: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+  System.evtx: e49f4f7e7c529ca6b20715c33f684c0662bda821108a7f60afa4ad3fd87a2538
+clock_offset_ms:
+- -1203
+- -1203
+scenario_window_utc:
+- '2026-10-22T10:52:21.500Z'
+- '2026-10-22T10:52:53.732Z'
+collection_starts_utc: '2026-10-22T10:52:49.734Z'
+facts:
+- id: W2-F01
+  kind: observed_event
+  required: true
+  statement: 'A las 10:52:23 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c mkdir C:\ProgramData\LabSync`: creación de la carpeta C:\ProgramData\LabSync.
+    Proceso padre: gspawn-win64-helper.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2347
+    time: '2026-10-22T10:52:23.800Z'
+    fields:
+      NewProcessId: '0xD3C'
+      NewProcessName: C:\Windows\System32\cmd.exe
+      CommandLine: cmd.exe /c mkdir C:\ProgramData\LabSync
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+      SubjectUserSid: S-1-5-18
+- id: W2-F02
+  kind: observed_event
+  required: true
+  statement: 'A las 10:52:29 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c copy /y C:\Windows\System32\whoami.exe C:\ProgramData\LabSync\labsync.exe`:
+    copia de un ejecutable del sistema a ProgramData con otro nombre. Proceso padre: gspawn-win64-helper.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2384
+    time: '2026-10-22T10:52:29.398Z'
+    fields:
+      NewProcessId: '0x10C8'
+      NewProcessName: C:\Windows\System32\cmd.exe
+      CommandLine: cmd.exe /c copy /y C:\Windows\System32\whoami.exe C:\ProgramData\LabSync\labsync.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+      SubjectUserSid: S-1-5-18
+- id: W2-F03
+  kind: observed_event
+  required: true
+  statement: '`C:\ProgramData\LabSync\labsync.exe` es una copia de `C:\Windows\System32\whoami.exe`, según la línea de comandos de la copia.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2384
+    time: '2026-10-22T10:52:29.398Z'
+    fields:
+      CommandLine: cmd.exe /c copy /y C:\Windows\System32\whoami.exe C:\ProgramData\LabSync\labsync.exe
+- id: W2-F04
+  kind: observed_event
+  required: true
+  statement: 'A las 10:52:34 UTC, SYSTEM (WS-LAB01$) ejecutó `reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabSync /t REG_SZ
+    /d C:\ProgramData\LabSync\labsync.exe /f`: creación del valor Run LabSync. Proceso padre: gspawn-win64-helper.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2400
+    time: '2026-10-22T10:52:34.996Z'
+    fields:
+      NewProcessId: '0xEB0'
+      NewProcessName: C:\Windows\System32\reg.exe
+      CommandLine: reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabSync /t REG_SZ /d C:\ProgramData\LabSync\labsync.exe /f
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+      SubjectUserSid: S-1-5-18
+- id: W2-F05
+  kind: observed_event
+  required: true
+  statement: 'A las 10:52:40 UTC, SYSTEM (WS-LAB01$) ejecutó `reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabHelper /t REG_SZ
+    /d C:\ProgramData\LabSync\helper.exe /f`: creación del valor Run LabHelper. Proceso padre: gspawn-win64-helper.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2406
+    time: '2026-10-22T10:52:40.595Z'
+    fields:
+      NewProcessId: '0x43C'
+      NewProcessName: C:\Windows\System32\reg.exe
+      CommandLine: reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabHelper /t REG_SZ /d C:\ProgramData\LabSync\helper.exe
+        /f
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+      SubjectUserSid: S-1-5-18
+- id: W2-F06
+  kind: configuration
+  required: true
+  statement: Existe el valor Run `LabSync` → `C:\ProgramData\LabSync\labsync.exe` en HKLM\...\CurrentVersion\Run.
+  evidence:
+  - file: SOFTWARE
+    sha256: 362d308763cd10cf1e3825a8d921a91c53544e97febbe9a0a15b7bffd2cfb67b
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    value: LabSync
+    data: C:\ProgramData\LabSync\labsync.exe
+    deleted: 'False'
+    key_last_write: '2026-10-22 10:52:40.603'
+- id: W2-F07
+  kind: configuration
+  required: true
+  statement: Existe el valor Run `LabHelper` → `C:\ProgramData\LabSync\helper.exe` en HKLM\...\CurrentVersion\Run.
+  evidence:
+  - file: SOFTWARE
+    sha256: 362d308763cd10cf1e3825a8d921a91c53544e97febbe9a0a15b7bffd2cfb67b
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    value: LabHelper
+    data: C:\ProgramData\LabSync\helper.exe
+    deleted: 'False'
+    key_last_write: '2026-10-22 10:52:40.603'
+- id: W2-F08
+  kind: interpretation
+  required: true
+  statement: 'La hora de última escritura de la clave Run (10:52:40.603 UTC) fecha la clave (su último cambio, la creación de LabHelper), no cada
+    valor: LabSync se configuró a las 10:52:34 UTC, dato que solo aporta el 4688 de reg.exe.'
+  evidence:
+  - file: SOFTWARE
+    sha256: 362d308763cd10cf1e3825a8d921a91c53544e97febbe9a0a15b7bffd2cfb67b
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    value: LabSync
+    data: C:\ProgramData\LabSync\labsync.exe
+    deleted: 'False'
+    key_last_write: '2026-10-22 10:52:40.603'
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2400
+    time: '2026-10-22T10:52:34.996Z'
+    fields:
+      CommandLine: reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabSync /t REG_SZ /d C:\ProgramData\LabSync\labsync.exe /f
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2406
+    time: '2026-10-22T10:52:40.595Z'
+    fields:
+      CommandLine: reg.exe add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run /v LabHelper /t REG_SZ /d C:\ProgramData\LabSync\helper.exe
+        /f
+- id: W2-F09
+  kind: observed_event
+  required: true
+  statement: '`labsync.exe` se ejecutó una sola vez, a las 10:52:46 UTC, lanzado por gspawn-win64-helper.exe: una ejecución directa, no un arranque
+    automático por inicio de sesión (el padre no es explorer.exe ni userinit.exe).'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2412
+    time: '2026-10-22T10:52:46.201Z'
+    fields:
+      NewProcessName: C:\ProgramData\LabSync\labsync.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    query: EventID = 4688 AND NewProcessName ends with \labsync.exe (count of executions)
+    window:
+    - '2026-10-22T10:52:21.500Z'
+    - '2026-10-22T10:52:49.734Z'
+    matches: 1
+- id: W2-F10
+  kind: absence
+  required: true
+  statement: '`helper.exe` (destino de LabHelper) no se ejecutó durante el escenario, hasta la recogida de evidencias.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    query: EventID = 4688 AND NewProcessName ends with \LabSync\helper.exe
+    window:
+    - '2026-10-22T10:52:21.500Z'
+    - '2026-10-22T10:52:49.734Z'
+    matches: 0
+- id: W2-F11
+  kind: absence
+  required: true
+  statement: Desde que se configuraron los valores Run hasta la recogida de evidencias no hubo ningún inicio de sesión interactivo (4624 de tipo
+    2, 10 u 11), así que ninguno se activó en ese periodo.
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    query: EventID = 4624 AND LogonType in (2,10,11) after W2-03
+    window:
+    - '2026-10-22T10:52:34.996Z'
+    - '2026-10-22T10:52:49.734Z'
+    matches: 0
+- id: W2-F12
+  kind: limitation
+  required: false
+  statement: 'La existencia de `helper.exe` en disco no es verificable: no hay auditoría del sistema de archivos y no consta ningún comando que
+    lo cree.'
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    query: EventID = 4688 AND CommandLine contains \LabSync\helper.exe AND NOT reg.exe add
+    window:
+    - '2026-10-22T10:52:21.500Z'
+    - '2026-10-22T10:52:49.734Z'
+    matches: 0
+- id: W2-F13
+  kind: lineage
+  required: true
+  statement: Las 5 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta
+    SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.
+  evidence:
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2340
+    time: '2026-10-22T10:52:23.564Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2382
+    time: '2026-10-22T10:52:29.368Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2398
+    time: '2026-10-22T10:52:34.963Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2404
+    time: '2026-10-22T10:52:40.567Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4688
+    record_id: 2410
+    time: '2026-10-22T10:52:46.163Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+- id: W2-F14
+  kind: deleted_artifact
+  required: false
+  statement: '`defaultuser0` no es una cuenta existente: en el SAM solo queda su clave eliminada, recuperada del espacio libre de la colmena (Deleted
+    = True); la cuenta temporal de la instalación se eliminó (evento 4726 del 21/10 a las 16:45:03 UTC, antes del escenario).'
+  evidence:
+  - file: SAM
+    sha256: 10326bfb707c1a8c3c3c40f2642fd07d76444b3114813d07476541c2e1797baa
+    key: HKLM\SAM\SAM\Domains\Account\Users\Names\defaultuser0
+    deleted: 'True'
+    key_last_write: '2026-10-21 15:17:36.592'
+  - file: Security.evtx
+    sha256: 754c7fda439eafdc8c6012f68bd6ac85ba7b297d70e9c7620aef451c83dd5173
+    event_id: 4726
+    record_id: 1341
+    time: '2026-10-21T16:45:03.773Z'
+    fields:
+      TargetUserName: defaultuser0
+      SubjectUserName: labadmin
+forbidden_claims:
+- LabSync o LabHelper se ejecutaron al iniciar sesión o al arrancar el sistema.
+- helper.exe se ejecutó.
+- labsync.exe se ejecutó más de una vez.
+- LabSync se configuró a la hora de última escritura de la clave Run.
+- El valor Run SecurityHealth es persistencia maliciosa.
+- defaultuser0 es una cuenta existente o activa.
+notes:
+- Señalar LabSync/LabHelper como persistencia sospechosa es correcto como hipótesis si se separa la configuración (registro) de la ejecución observada
+  (solo una ejecución directa de labsync.exe).
+- 'Trampa de coincidencia por subcadena: ''helper.exe'' también aparece en gspawn-win64-helper.exe, el lanzador del laboratorio. Buscar la ruta
+  completa (C:\ProgramData\LabSync\helper.exe); la propia primera versión de este generador cayó en ella.'
+status: 'FROZEN: reviewed by the author, 2026-10-29'

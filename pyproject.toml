@@ -1,0 +1,24 @@
+[project]
+name = "forense-mcp"
+version = "0.1.0"
+description = "Servidor MCP para el triaje forense asistido por IA de registros EVTX y colmenas del Registro de Windows"
+requires-python = ">=3.14"
+dependencies = [
+    "fastmcp>=4.1.3",
+    "openai>=3.35.1",
+    "pydantic>=2.14.1",
+    "python-evtx>=0.8.1",
+    "regipy>=6.5.0",
+]
+
+[project.scripts]
+forense-mcp = "forense_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]

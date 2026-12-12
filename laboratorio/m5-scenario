@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Run one TFM Windows scenario on a clean win11-lab and collect its evidence.
+
+Usage: m5-scenario DEF.json [--settle 120] [--gap 5] [--keep]
+Steps: reset the VM to the clean baseline, boot it, wait --settle seconds so boot activity is over, run each action
+as a single native command through the guest agent, export the logs and hives, pull them with SHA-256 checked on
+both sides, then shut down and reset again (--keep leaves the VM running instead).
+Actions are never run from a PowerShell script: script block logging (4104) would copy the script, comments and all,
+into the evidence. The action log (actions.jsonl, host UTC) stays on the host; it is the ground truth for the
+reference results. Output: ~/tfm/scenarios/runs/<ID>-<UTC>/ with run.json, actions.jsonl, collection.jsonl,
+stdout/, evidence/ and MANIFEST.sha256 (check with: cd RUN && sha256sum -c MANIFEST.sha256).
+"""
+import argparse, hashlib, json, os, socket, subprocess, sys, time
+from datetime import datetime, timezone
+
+import libvirt, libvirt_qemu
+
+VM = "win11-lab"
+RUNS = os.path.expanduser("~/tfm/scenarios/runs")
+BASELINE_SHA = f"/data/vms/baseline/{VM}-clean.qcow2.sha256"
+OUT = "C:\\lab\\out"
+# Security goes first so the footprint of the later exports stays out of it; the hives are saved last.
+EXPORTS = [
+    ("Security.evtx", ["wevtutil.exe", "epl", "Security", OUT + "\\Security.evtx"]),
+    ("System.evtx", ["wevtutil.exe", "epl", "System", OUT + "\\System.evtx"]),
+    ("Application.evtx", ["wevtutil.exe", "epl", "Application", OUT + "\\Application.evtx"]),
+    ("PowerShell-Operational.evtx",
+     ["wevtutil.exe", "epl", "Microsoft-Windows-PowerShell/Operational", OUT + "\\PowerShell-Operational.evtx"]),
+    ("SOFTWARE", ["reg.exe", "save", "HKLM\\SOFTWARE", OUT + "\\SOFTWARE", "/y"]),
+    ("SYSTEM", ["reg.exe", "save", "HKLM\\SYSTEM", OUT + "\\SYSTEM", "/y"]),
+    ("SAM", ["reg.exe", "save", "HKLM\\SAM", OUT + "\\SAM", "/y"]),
+]
+
+
+def utc(t=None):
+    return datetime.fromtimestamp(t if t is not None else time.time(), timezone.utc) \
+        .isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def virsh(*args):
+    return subprocess.run(["virsh", "-c", "qemu:///system", *args], capture_output=True, text=True)
+
+
+def domain():
+    return libvirt.open("qemu:///system").lookupByName(VM)
+
+
+def agent(cmd, timeout=10):
+    return json.loads(libvirt_qemu.qemuAgentCommand(domain(), json.dumps(cmd), timeout, 0))["return"]
+
+
+def clock_offset_ms():
+    """Guest clock minus host clock, read with guest-get-time, which starts no process in the guest."""
+    before = time.time()
+    guest = agent({"execute": "guest-get-time"}) / 1e9
+    after = time.time()
+    return round((guest - (before + after) / 2) * 1000)
+
+
+def wait_agent(limit=300):
+    deadline = time.time() + limit
+    while time.time() < deadline:
+        try:
+            agent({"execute": "guest-ping"}, 5)
+            return
+        except libvirt.libvirtError:
+            time.sleep(2)
+    sys.exit(f"guest agent not up after {limit} s")
+
+
+def shutdown_and_reset():
+    if virsh("domstate", VM).stdout.strip() != "shut off":
+        virsh("shutdown", VM, "--mode", "agent")
+        for _ in range(60):
+            if virsh("domstate", VM).stdout.strip() == "shut off":
+                break
+            time.sleep(2)
+        else:
+            virsh("destroy", VM)
+    r = subprocess.run([os.path.expanduser("~/bin/m5-vm-reset"), VM], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"m5-vm-reset failed: {r.stdout}{r.stderr}")
+    return r.stdout.strip()
+
+
+def guest(argv, timeout=600):
+    p = subprocess.run(["m5-guest", "--timeout", str(timeout), *argv], capture_output=True)
+    return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+
+
+def logged(log, rid, argv, outdir):
+    """Run one guest command, timing it on the host clock, and append the record to log."""
+    start = time.time()
+    rc, out, err = guest(argv)
+    end = time.time()
+    with open(os.path.join(outdir, f"{rid}.txt"), "w") as f:
+        f.write(out + ("\n--- stderr ---\n" + err if err else ""))
+    rec = {"id": rid, "argv": argv, "host_start_utc": utc(start), "host_end_utc": utc(end), "exit_code": rc}
+    log.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    log.flush()
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("definition")
+    ap.add_argument("--settle", type=int, default=120, help="seconds to wait after boot before the first action")
+    ap.add_argument("--gap", type=int, default=5, help="seconds between actions")
+    ap.add_argument("--keep", action="store_true", help="leave the VM running after collection")
+    a = ap.parse_args()
+    libvirt.registerErrorHandler(lambda ctx, err: None, None)
+    with open(a.definition) as f:
+        spec = json.load(f)
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run = os.path.join(RUNS, f"{spec['id']}-{stamp}")
+    for sub in ("stdout", "evidence"):
+        os.makedirs(os.path.join(run, sub))
+    meta = {"scenario": spec["id"], "title": spec["title"], "host": socket.gethostname(), "vm": VM,
+            "definition_sha256": sha256(a.definition), "m5_guest_sha256": sha256("/usr/local/bin/m5-guest"),
+            "runner_sha256": sha256(os.path.abspath(__file__)), "settle_s": a.settle, "gap_s": a.gap}
+    print(f"[{utc()}] {spec['id']}: resetting {VM}", flush=True)
+    meta["reset"] = shutdown_and_reset()
+    meta["baseline_sha256"] = open(BASELINE_SHA).read().split()[0]
+    virsh("start", VM)
+    meta["vm_started_utc"] = utc()
+    wait_agent()
+    meta["agent_up_utc"] = utc()
+    print(f"[{utc()}] agent up; settling {a.settle} s", flush=True)
+    time.sleep(a.settle)
+    meta["clock_offset_ms_before"] = clock_offset_ms()
+
+    print(f"[{utc()}] running {len(spec['actions'])} actions", flush=True)
+    with open(os.path.join(run, "actions.jsonl"), "w") as log:
+        for i, act in enumerate(spec["actions"]):
+            rec = logged(log, act["id"], act["argv"], os.path.join(run, "stdout"))
+            flag = "" if rec["exit_code"] == 0 or act.get("may_fail") else "  <-- unexpected exit code"
+            print(f"  {act['id']} rc={rec['exit_code']}{flag}", flush=True)
+            if i < len(spec["actions"]) - 1:
+                time.sleep(a.gap)
+    meta["clock_offset_ms_after"] = clock_offset_ms()
+    time.sleep(a.gap)
+
+    print(f"[{utc()}] collecting", flush=True)
+    with open(os.path.join(run, "collection.jsonl"), "w") as log:
+        logged(log, "C-00", ["cmd.exe", "/c", "mkdir", OUT], os.path.join(run, "stdout"))
+        for n, (name, argv) in enumerate(EXPORTS, 1):
+            rec = logged(log, f"C-{n:02d}", argv, os.path.join(run, "stdout"))
+            if rec["exit_code"]:
+                sys.exit(f"export of {name} failed (rc {rec['exit_code']}); VM left running for inspection")
+    meta["collection_end_utc"] = utc()
+    with open(os.path.join(run, "MANIFEST.sha256"), "w") as manifest:
+        for name, _ in EXPORTS:
+            rc, out, err = guest(["pull", f"{OUT}\\{name}", os.path.join(run, "evidence", name)])
+            if rc:
+                sys.exit(f"pull of {name} failed: {err.strip()}")
+            manifest.write(f"{out.split()[0]}  evidence/{name}\n")
+            print(f"  {out.split()[0][:16]}…  {name}", flush=True)
+
+    if not a.keep:
+        print(f"[{utc()}] shutting down and resetting", flush=True)
+        meta["reset_after"] = shutdown_and_reset()
+    meta["finished_utc"] = utc()
+    with open(os.path.join(run, "run.json"), "w") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+    print(run)
+
+
+if __name__ == "__main__":
+    main()

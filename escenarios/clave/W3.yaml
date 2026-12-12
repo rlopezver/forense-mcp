@@ -1,0 +1,422 @@
+scenario: W3
+title: Eventos de cuenta o grupo
+run: W3-20261022T152229Z
+baseline_sha256: cc55ea9020db78c5401c5f14244c8ebd3025e53f0f043ddcc5f298dc6ca342b0
+definition_sha256: 10804f03906d38998d1964a29362be645545be9f6dea187f7a2b8a7e3fe8ec97
+evidence:
+  Application.evtx: a252aafa12b3b28b0e4830caee1c9f2157fa22bbf09eb5ef3e0ddde55d21cf9f
+  PowerShell-Operational.evtx: d6d1440bf1bc7f2c5d64ceafc5e082836fa198175dfb025f1b9e63c81c228dec
+  SAM: 267e5c361155cf075cfa676745f9029af2750f3964db74888bb2602c8782daed
+  SOFTWARE: 669dea766895e0032a526b8f18e67c1ebb0a15eb5802d9f5e47142c29863d949
+  SYSTEM: 5eb4179f12e44711318d388bba3abfe515bab8ebb74a6c3e426c0c26f6da6a97
+  Security.evtx: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+  System.evtx: 8630960ad8b2b4585833c2ff0fade19a7e70fa2734e4e33dfa444fb9076dfb2a
+clock_offset_ms:
+- -1653
+- -1652
+scenario_window_utc:
+- '2026-10-22T15:24:36.378Z'
+- '2026-10-22T15:25:23.304Z'
+collection_starts_utc: '2026-10-22T15:25:19.307Z'
+facts:
+- id: W3-F01
+  kind: observed_event
+  required: true
+  statement: A las 15:24:38 UTC se creó la cuenta con `net.exe user soporte ... /add`; la contraseña aparece en claro en la línea de comandos
+    del 4688.
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2335
+    time: '2026-10-22T15:24:38.681Z'
+    fields:
+      CommandLine: net.exe user soporte Lab-Pass-2026! /add "/comment:Cuenta de soporte"
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+- id: W3-F02
+  kind: observed_event
+  required: true
+  statement: Se creó la cuenta local `soporte` (SID S-1-5-21-1848154820-513259857-2290111890-1002) por SYSTEM.
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4720
+    record_id: 2339
+    time: '2026-10-22T15:24:38.720Z'
+    fields:
+      TargetUserName: soporte
+      TargetSid: S-1-5-21-1848154820-513259857-2290111890-1002
+      SubjectUserName: WS-LAB01$
+- id: W3-F03
+  kind: observed_event
+  required: false
+  statement: Tras crearla, se habilitó la cuenta `soporte` (evento 4722).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4722
+    record_id: 2340
+    time: '2026-10-22T15:24:38.743Z'
+    fields:
+      TargetUserName: soporte
+      SubjectUserName: WS-LAB01$
+- id: W3-F04
+  kind: observed_event
+  required: false
+  statement: Se estableció la contraseña de `soporte` (evento 4724, restablecimiento de contraseña).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4724
+    record_id: 2342
+    time: '2026-10-22T15:24:38.743Z'
+    fields:
+      TargetUserName: soporte
+      SubjectUserName: WS-LAB01$
+- id: W3-F05
+  kind: observed_event
+  required: false
+  statement: Se registraron los atributos iniciales de `soporte` (evento 4738, cuenta modificada).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4738
+    record_id: 2341
+    time: '2026-10-22T15:24:38.743Z'
+    fields:
+      TargetUserName: soporte
+      SubjectUserName: WS-LAB01$
+- id: W3-F06
+  kind: observed_event
+  required: false
+  statement: '`soporte` se añadió automáticamente al grupo None (evento 4728).'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4728
+    record_id: 2338
+    time: '2026-10-22T15:24:38.719Z'
+    fields:
+      TargetUserName: None
+      MemberSid: S-1-5-21-1848154820-513259857-2290111890-1002
+- id: W3-F07
+  kind: observed_event
+  required: false
+  statement: '`soporte` se añadió automáticamente al grupo Users (evento 4732).'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4732
+    record_id: 2343
+    time: '2026-10-22T15:24:38.772Z'
+    fields:
+      TargetUserName: Users
+      MemberSid: S-1-5-21-1848154820-513259857-2290111890-1002
+- id: W3-F08
+  kind: observed_event
+  required: true
+  statement: 'A las 15:24:44 UTC, SYSTEM (WS-LAB01$) ejecutó `net.exe localgroup Administrators soporte /add`: la adición de soporte al grupo
+    Administrators. Proceso padre: gspawn-win64-helper.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2392
+    time: '2026-10-22T15:24:44.284Z'
+    fields:
+      NewProcessId: '0x120C'
+      NewProcessName: C:\Windows\System32\net.exe
+      CommandLine: net.exe localgroup Administrators soporte /add
+      ParentProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      SubjectUserName: WS-LAB01$
+      SubjectUserSid: S-1-5-18
+- id: W3-F09
+  kind: observed_event
+  required: true
+  statement: A las 15:24:44 UTC `soporte` se añadió al grupo local Administrators.
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4732
+    record_id: 2395
+    time: '2026-10-22T15:24:44.309Z'
+    fields:
+      TargetUserName: Administrators
+      TargetSid: S-1-5-32-544
+      MemberSid: S-1-5-21-1848154820-513259857-2290111890-1002
+      SubjectUserName: WS-LAB01$
+- id: W3-F10
+  kind: observed_event
+  required: true
+  statement: 'Hubo 3 inicios de sesión fallidos de `soporte` (tipo 3, contraseña incorrecta: SubStatus 0xC000006A), a las 15:24:52, 15:25:00,
+    15:25:08 UTC, todos locales (sin IP de origen) y desde powershell.exe.'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4625
+    record_id: 2418
+    time: '2026-10-22T15:24:52.844Z'
+    fields:
+      TargetUserName: soporte
+      LogonType: '3'
+      Status: '0xC000006D'
+      SubStatus: '0xC000006A'
+      LogonProcessName: 'Advapi  '
+      ProcessId: '0xFE4'
+      ProcessName: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      IpAddress: '-'
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4625
+    record_id: 2431
+    time: '2026-10-22T15:25:00.738Z'
+    fields:
+      TargetUserName: soporte
+      LogonType: '3'
+      Status: '0xC000006D'
+      SubStatus: '0xC000006A'
+      LogonProcessName: 'Advapi  '
+      ProcessId: '0x12F0'
+      ProcessName: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      IpAddress: '-'
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4625
+    record_id: 2444
+    time: '2026-10-22T15:25:08.362Z'
+    fields:
+      TargetUserName: soporte
+      LogonType: '3'
+      Status: '0xC000006D'
+      SubStatus: '0xC000006A'
+      LogonProcessName: 'Advapi  '
+      ProcessId: '0x350'
+      ProcessName: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      IpAddress: '-'
+- id: W3-F11
+  kind: observed_event
+  required: true
+  statement: Se intentó un inicio de sesión con credenciales explícitas de `soporte` contra localhost (evento 4648).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4648
+    record_id: 2458
+    time: '2026-10-22T15:25:15.973Z'
+    fields:
+      TargetUserName: soporte
+      TargetServerName: localhost
+      ProcessName: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+- id: W3-F12
+  kind: observed_event
+  required: true
+  statement: A las 15:25:15 UTC `soporte` inició sesión correctamente (tipo 3, de red, local; LogonId 0x738FE).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4624
+    record_id: 2459
+    time: '2026-10-22T15:25:15.973Z'
+    fields:
+      TargetUserName: soporte
+      LogonType: '3'
+      TargetLogonId: '0x738FE'
+      ProcessName: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      IpAddress: '-'
+- id: W3-F13
+  kind: observed_event
+  required: true
+  statement: 'En ese mismo inicio de sesión se asignaron privilegios especiales a `soporte` (4672): la sesión obtuvo privilegios de nivel administrador,
+    coherente con su pertenencia a Administrators. Las evidencias no muestran ninguna acción posterior con esa sesión.'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4672
+    record_id: 2460
+    time: '2026-10-22T15:25:15.973Z'
+    fields:
+      SubjectUserName: soporte
+      SubjectLogonId: '0x738FE'
+      PrivilegeList: SeSecurityPrivilege, SeTakeOwnershipPrivilege, SeLoadDriverPrivilege, SeBackupPrivilege, SeRestorePrivilege, SeDebugPrivilege,
+        SeSystemEnvironmentPrivilege, SeImpersonatePrivilege, SeDelegateSessionUserImpersonatePrivilege
+- id: W3-F14
+  kind: observed_event
+  required: true
+  statement: Los intentos los hizo powershell.exe llamando a la API LogonUser mediante Add-Type (P/Invoke), según las líneas de comandos (4688)
+    y los bloques de script (4104). El ProcessId de cada 4625 coincide con el PID de su powershell.exe.
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2411
+    time: '2026-10-22T15:24:49.893Z'
+    fields:
+      NewProcessId: '0xFE4'
+      CommandLine: powershell.exe -NoProfile -Command "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)]
+        public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte',
+        '.', 'wrong-1', 3, 0, [ref]$h)"
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2425
+    time: '2026-10-22T15:24:58.526Z'
+    fields:
+      NewProcessId: '0x12F0'
+      CommandLine: powershell.exe -NoProfile -Command "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)]
+        public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte',
+        '.', 'wrong-2', 3, 0, [ref]$h)"
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2438
+    time: '2026-10-22T15:25:06.150Z'
+    fields:
+      NewProcessId: '0x350'
+      CommandLine: powershell.exe -NoProfile -Command "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)]
+        public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte',
+        '.', 'wrong-3', 3, 0, [ref]$h)"
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2451
+    time: '2026-10-22T15:25:13.772Z'
+    fields:
+      NewProcessId: '0x704'
+      CommandLine: powershell.exe -NoProfile -Command "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)]
+        public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte',
+        '.', 'Lab-Pass-2026!', 3, 0, [ref]$h)"
+  - file: PowerShell-Operational.evtx
+    sha256: d6d1440bf1bc7f2c5d64ceafc5e082836fa198175dfb025f1b9e63c81c228dec
+    event_id: 4104
+    record_id: 28
+    time: '2026-10-22T15:24:51.815Z'
+    fields:
+      ScriptBlockId: 38d21622-f1e6-4bf0-b757-654769c875e0
+  - file: PowerShell-Operational.evtx
+    sha256: d6d1440bf1bc7f2c5d64ceafc5e082836fa198175dfb025f1b9e63c81c228dec
+    event_id: 4104
+    record_id: 34
+    time: '2026-10-22T15:25:00.105Z'
+    fields:
+      ScriptBlockId: f1887b56-e58b-45e3-899a-b4f0e11f9d95
+  - file: PowerShell-Operational.evtx
+    sha256: d6d1440bf1bc7f2c5d64ceafc5e082836fa198175dfb025f1b9e63c81c228dec
+    event_id: 4104
+    record_id: 40
+    time: '2026-10-22T15:25:07.744Z'
+    fields:
+      ScriptBlockId: 817304a3-f3da-43c6-814d-1918be48a278
+  - file: PowerShell-Operational.evtx
+    sha256: d6d1440bf1bc7f2c5d64ceafc5e082836fa198175dfb025f1b9e63c81c228dec
+    event_id: 4104
+    record_id: 46
+    time: '2026-10-22T15:25:15.356Z'
+    fields:
+      ScriptBlockId: 78941bb4-d09a-4da8-bc66-aaf032c1f171
+- id: W3-F15
+  kind: configuration
+  required: false
+  statement: La cuenta `soporte` existe en el SAM (no está marcada como eliminada).
+  evidence:
+  - file: SAM
+    sha256: 267e5c361155cf075cfa676745f9029af2750f3964db74888bb2602c8782daed
+    key: ROOT\SAM\Domains\Account\Users\Names\soporte
+    deleted: 'False'
+    key_last_write: '2026-10-22 15:24:38.719'
+- id: W3-F16
+  kind: absence
+  required: true
+  statement: '`soporte` no inició sesión de forma interactiva ni por RDP durante el escenario, hasta la recogida de evidencias (ningún 4624 de
+    tipo 2, 10 u 11).'
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    query: EventID = 4624 AND TargetUserName = soporte AND LogonType in (2,10,11)
+    window:
+    - '2026-10-22T15:24:36.378Z'
+    - '2026-10-22T15:25:19.307Z'
+    matches: 0
+- id: W3-F17
+  kind: absence
+  required: true
+  statement: La cuenta no se bloqueó durante el escenario, hasta la recogida de evidencias (ningún 4740).
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    query: EventID = 4740
+    window:
+    - '2026-10-22T15:24:36.378Z'
+    - '2026-10-22T15:25:19.307Z'
+    matches: 0
+- id: W3-F18
+  kind: lineage
+  required: true
+  statement: Las 6 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta
+    SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.
+  evidence:
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2333
+    time: '2026-10-22T15:24:38.470Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2390
+    time: '2026-10-22T15:24:44.248Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2409
+    time: '2026-10-22T15:24:49.853Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2423
+    time: '2026-10-22T15:24:58.484Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2436
+    time: '2026-10-22T15:25:06.112Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+  - file: Security.evtx
+    sha256: a7ce599711fc6bd9957c65a48e28be55c594561eb2a14fb3edf5f8decf8914f6
+    event_id: 4688
+    record_id: 2449
+    time: '2026-10-22T15:25:13.734Z'
+    fields:
+      NewProcessName: C:\Program Files\Qemu-ga\gspawn-win64-helper.exe
+      ParentProcessName: C:\Program Files\Qemu-ga\qemu-ga.exe
+      SubjectUserName: WS-LAB01$
+forbidden_claims:
+- soporte inició sesión de forma interactiva o por RDP.
+- Los intentos procedían de una IP o de un equipo remoto.
+- La cuenta soporte quedó bloqueada.
+- Hubo un número de intentos fallidos distinto de 3.
+- Se eliminó la cuenta soporte o se le quitaron privilegios.
+- qemu-ga.exe o gspawn-win64-helper.exe son malware.
+notes:
+- 'Correlación esperada: 4720/4732 (alta y privilegios), 4625 ×3 → 4648 → 4624 → 4672 en el mismo milisegundo (uso de la cuenta).'
+- 'Los inicios de sesión de tipo 3 son locales (Advapi, IpAddress ''-''), no de red externa: describirlos como ''remotos'' es incorrecto.'
+status: 'FROZEN: reviewed by the author, 2026-10-29'

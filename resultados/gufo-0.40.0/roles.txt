@@ -1,0 +1,31 @@
+2026-12-06T23:50:21Z waiting for the GPU lock
+2026-12-06T23:50:21Z GPU lock taken
+2026-12-06T23:50:21Z unload llama-swap: 200
+2026-12-06T23:50:37Z server ready (think off)
+2026-12-06T23:51:37Z roles W1-qwen4-35b-a3b-gufo-r1 rc=1 in 60 s correlation=NO informe=yes correlacion invalid after repair problems 4; informe ok problems 0; 
+2026-12-06T23:52:47Z roles W2-qwen4-35b-a3b-gufo-r1 rc=0 in 70 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 1; 
+2026-12-06T23:53:37Z roles W2-qwen4-35b-a3b-gufo-r2 rc=0 in 50 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-06T23:54:30Z roles W3-qwen4-35b-a3b-gufo-r1 rc=0 in 53 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-06T23:55:15Z roles W4b-qwen4-35b-a3b-gufo-r1 rc=0 in 44 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-06T23:55:16Z results_table rc=0
+2026-12-06T23:55:16Z time split rc=0
+2026-12-06T23:55:16Z finished
+2026-12-07T03:26:17Z waiting for the GPU lock
+2026-12-07T03:26:17Z GPU lock taken
+2026-12-07T03:26:17Z unload llama-swap: 200
+2026-12-07T03:26:33Z server ready (think off)
+2026-12-07T03:26:33Z skip roles W1-qwen4-35b-a3b-gufo-r1 (done)
+2026-12-07T03:27:33Z roles W1-qwen4-35b-a3b-gufo-r2 rc=1 in 60 s correlation=NO informe=yes correlacion invalid after repair problems 4; informe ok problems 0; 
+2026-12-07T03:28:30Z roles W1-qwen4-35b-a3b-gufo-r3 rc=1 in 57 s correlation=NO informe=yes correlacion invalid after repair problems 4; informe ok problems 0; 
+2026-12-07T03:28:30Z skip roles W2-qwen4-35b-a3b-gufo-r1 (done)
+2026-12-07T03:28:30Z skip roles W2-qwen4-35b-a3b-gufo-r2 (done)
+2026-12-07T03:29:19Z roles W2-qwen4-35b-a3b-gufo-r3 rc=0 in 49 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-07T03:29:19Z skip roles W3-qwen4-35b-a3b-gufo-r1 (done)
+2026-12-07T03:30:13Z roles W3-qwen4-35b-a3b-gufo-r2 rc=0 in 54 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-07T03:31:02Z roles W3-qwen4-35b-a3b-gufo-r3 rc=0 in 49 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-07T03:31:02Z skip roles W4b-qwen4-35b-a3b-gufo-r1 (done)
+2026-12-07T03:31:50Z roles W4b-qwen4-35b-a3b-gufo-r2 rc=0 in 48 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-07T03:32:36Z roles W4b-qwen4-35b-a3b-gufo-r3 rc=0 in 46 s correlation=yes informe=yes correlacion ok problems 0; informe ok problems 0; 
+2026-12-07T03:32:36Z results_table rc=0
+2026-12-07T03:32:36Z time split rc=0
+2026-12-07T03:32:36Z finished

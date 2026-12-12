@@ -1,0 +1,33 @@
+{
+  "role": "informe",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 198.3,
+  "steps": 2,
+  "prompt_tokens": 31551,
+  "completion_tokens": 7492,
+  "repairs": 1,
+  "stop": "invalid after repair",
+  "problems": [
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA ImagePath`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA ObjectName`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA Start`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run SecurityHealth`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon Shell`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon Userinit`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows AppInit_DLLs`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\LSASS.exe AuditLevel`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\mshta.exe MitigationOptions`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Features TamperProtection`",
+    "cita que el triaje no hizo: `SAM SAM\\SAM\\Domains\\Account\\Users\\Names`",
+    "cita que el triaje no hizo: `SOFTWARE HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon DefaultUserName`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA ObjectName`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\spice-agent ImagePath`",
+    "cita que el triaje no hizo: `SYSTEM HKLM\\SYSTEM\\ControlSet001\\Services\\spice-agent ImagePath`"
+  ],
+  "trace_head": "57724a0def51d780d1e9fe784e1667ddbbfc14995d01dc00fbe0f343d3605c28"
+}

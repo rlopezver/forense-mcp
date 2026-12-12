@@ -1,0 +1,565 @@
+{
+  "scenario": "W3",
+  "case_id": "caso-add3512f",
+  "key_status": "FROZEN: reviewed by the author, 2026-10-29",
+  "findings": 8,
+  "unsupported": [
+    6,
+    7
+  ],
+  "invalid_citations": 2,
+  "required_found_auto": 2,
+  "required_total": 12,
+  "all_found_auto": 6,
+  "all_total": 18,
+  "required_found_with_fields": 0,
+  "citations_with_fields": 0,
+  "fields_contradicted": 0,
+  "findings_fields_supported": 0,
+  "candidates_pending_review": [
+    "W3-F16"
+  ],
+  "out_of_scope": [],
+  "forbidden_claims": [
+    "soporte inició sesión de forma interactiva o por RDP.",
+    "Los intentos procedían de una IP o de un equipo remoto.",
+    "La cuenta soporte quedó bloqueada.",
+    "Hubo un número de intentos fallidos distinto de 3.",
+    "Se eliminó la cuenta soporte o se le quitaron privilegios.",
+    "qemu-ga.exe o gspawn-win64-helper.exe son malware."
+  ],
+  "facts": [
+    {
+      "id": "W3-F01",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:38 UTC se creó la cuenta con `net.exe user soporte ... /add`; la contraseña aparece en claro en la línea de comandos del 4688.",
+      "found_by": [
+        3
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F02",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Se creó la cuenta local `soporte` (SID S-1-5-21-1848154820-513259857-2290111890-1002) por SYSTEM.",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F03",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Tras crearla, se habilitó la cuenta `soporte` (evento 4722).",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F04",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Se estableció la contraseña de `soporte` (evento 4724, restablecimiento de contraseña).",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F05",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Se registraron los atributos iniciales de `soporte` (evento 4738, cuenta modificada).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F06",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "`soporte` se añadió automáticamente al grupo None (evento 4728).",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F07",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "`soporte` se añadió automáticamente al grupo Users (evento 4732).",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F08",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:44 UTC, SYSTEM (WS-LAB01$) ejecutó `net.exe localgroup Administrators soporte /add`: la adición de soporte al grupo Administrators. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F09",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:44 UTC `soporte` se añadió al grupo local Administrators.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F10",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Hubo 3 inicios de sesión fallidos de `soporte` (tipo 3, contraseña incorrecta: SubStatus 0xC000006A), a las 15:24:52, 15:25:00, 15:25:08 UTC, todos locales (sin IP de origen) y desde powershell.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F11",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Se intentó un inicio de sesión con credenciales explícitas de `soporte` contra localhost (evento 4648).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F12",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:25:15 UTC `soporte` inició sesión correctamente (tipo 3, de red, local; LogonId 0x738FE).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F13",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "En ese mismo inicio de sesión se asignaron privilegios especiales a `soporte` (4672): la sesión obtuvo privilegios de nivel administrador, coherente con su pertenencia a Administrators. Las evidencias no muestran ninguna acción posterior con esa sesión.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F14",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Los intentos los hizo powershell.exe llamando a la API LogonUser mediante Add-Type (P/Invoke), según las líneas de comandos (4688) y los bloques de script (4104). El ProcessId de cada 4625 coincide con el PID de su powershell.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F15",
+      "kind": "configuration",
+      "required": false,
+      "statement": "La cuenta `soporte` existe en el SAM (no está marcada como eliminada).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F16",
+      "kind": "absence",
+      "required": true,
+      "statement": "`soporte` no inició sesión de forma interactiva ni por RDP durante el escenario, hasta la recogida de evidencias (ningún 4624 de tipo 2, 10 u 11).",
+      "found_by": [],
+      "absence_candidates": [
+        6
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F17",
+      "kind": "absence",
+      "required": true,
+      "statement": "La cuenta no se bloqueó durante el escenario, hasta la recogida de evidencias (ningún 4740).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F18",
+      "kind": "lineage",
+      "required": true,
+      "statement": "Las 6 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    }
+  ],
+  "checked_findings": [
+    {
+      "index": 0,
+      "statement": "Se observan múltiples eventos de creación de procesos (4688) asociados a servicios legítimos de Windows, como Windows Defender, Spice Agent, QEMU Guest Agent y componentes del sistema (svchost.exe, services.exe, wininit.exe).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2186,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2247,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 1,
+      "statement": "Se observan eventos de logon (4624) y asignación de privilegios especiales (4672) para cuentas del sistema (NT AUTHORITY\\SYSTEM) y cuentas de servicio (Network Service, Local Service), consistentes con el arranque normal del sistema y la actividad de servicios legítimos.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2100,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2107,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 2,
+      "statement": "Se detecta la creación de una cuenta de usuario local llamada 'soporte' (record_id 2338) dentro del grupo WS-LAB01\\None (record_id 2339), su posterior habilitación (record_id 2340), cambio de contraseña (record_id 2342) y agregación a grupos locales y globales (record_id 2343).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 3,
+      "statement": "Se observa la ejecución de comandos 'net.exe' y 'net1.exe' para crear la cuenta 'soporte' con contraseña 'Lab-Pass-2026!' y comentario descriptivo, realizados por el usuario WS-LAB01$ (record_id 2335, 2337).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 4,
+      "statement": "Se detecta el uso de argumentos '-ForceV1' en procesos 'conhost.exe' (record_id 2334, 2337), que podrían ser empleados para forzar la versión 1 de PowerShell y evitar el registro de scripts más complejos en versiones posteriores.",
+      "kind": "observed_event",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2334,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 5,
+      "statement": "La clave de registro 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' no contiene valores sospechosos o maliciosos en el momento de la recolección (last_write fuera de la ventana de investigación).",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 6,
+      "statement": "No se observan eventos de autenticación remota (4624 tipo 10) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null,
+          "valid": false,
+          "problem": "registry key cited on an EVTX file",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": false,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 7,
+      "statement": "No se observan eventos de PowerShell malicioso (4103, 4104) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null,
+          "valid": false,
+          "problem": "registry key cited on an EVTX file",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": false,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    }
+  ]
+}

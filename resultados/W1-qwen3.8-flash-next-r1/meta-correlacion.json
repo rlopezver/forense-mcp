@@ -1,0 +1,22 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 100.9,
+  "steps": 2,
+  "prompt_tokens": 25146,
+  "completion_tokens": 3436,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx event_ids=[4688] filters=[ParentProcessName endswith '\\\\qemu-ga.exe'] → 7\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"query_events Security.evtx event_ids=[4688] filters=[NewProcessName endswith '\\\\gspawn-win64-helper.exe'] → total 7\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx event_ids=[4688] filters=[NewProcessName contains 'reg.exe'] → 1\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx event_ids=[4688] filters=[NewProcessName endswith '\\\\cmd.exe'] → 2\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx event_ids=[4624] filters=[LogonType equals '10'] → 0; [LogonType equals '3'] → 0\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events Security.evtx event_ids=[4656,4657,4660,4663,4670] → 0'}"
+  ],
+  "trace_head": "fd12e46d674ac227b84cf9e445551a369e1f0871a26a2652a6d724c54650c835"
+}

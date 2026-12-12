@@ -1,0 +1,24 @@
+{
+  "case_id": "caso-0b4585ba",
+  "case_path": "evidencias/W4b-20261202T130451Z",
+  "model": "qwen3.8-27b",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "9804fd731061211377363dee5504830d7d59eac6a2f48417517bc2015284c52b",
+  "started_utc": "20261202T153844Z",
+  "seconds": 1576.0,
+  "steps": 8,
+  "tool_calls": {
+    "case_info": 2,
+    "timeline": 3,
+    "get_registry_key": 1,
+    "query_events": 1,
+    "count_events": 6
+  },
+  "tool_errors": 0,
+  "prompt_tokens": 582829,
+  "completion_tokens": 13895,
+  "repairs": 0,
+  "stop": "report",
+  "trace_head": "5495beabe757a746a81c4920a626f15db9993d96d324fa9f76db7a2c2c4af782"
+}

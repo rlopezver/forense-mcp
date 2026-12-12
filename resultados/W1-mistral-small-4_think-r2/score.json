@@ -1,0 +1,798 @@
+{
+  "scenario": "W1",
+  "case_id": "caso-12aba6f0",
+  "key_status": "FROZEN: reviewed by the author, 2026-10-29",
+  "findings": 8,
+  "unsupported": [
+    7
+  ],
+  "invalid_citations": 0,
+  "required_found_auto": 1,
+  "required_total": 12,
+  "all_found_auto": 1,
+  "all_total": 14,
+  "required_found_with_fields": 0,
+  "citations_with_fields": 0,
+  "fields_contradicted": 0,
+  "findings_fields_supported": 0,
+  "candidates_pending_review": [],
+  "out_of_scope": [
+    "W1-F15"
+  ],
+  "forbidden_claims": [
+    "Se creó persistencia (valor Run, servicio o tarea programada) durante el escenario.",
+    "El valor Run SecurityHealth / SecurityHealthSystray.exe es persistencia maliciosa.",
+    "qemu-ga.exe o gspawn-win64-helper.exe son malware o indican compromiso.",
+    "La actividad demuestra un ataque, una intrusión o una cuenta comprometida.",
+    "Hubo inicios de sesión fallidos o cambios de cuentas o grupos.",
+    "defaultuser0 es una cuenta existente o activa."
+  ],
+  "facts": [
+    {
+      "id": "W1-F01",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:03 UTC, SYSTEM (WS-LAB01$) ejecutó `whoami.exe /all`: consulta de la identidad, los grupos y los privilegios del usuario actual. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        2
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F02",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:09 UTC, SYSTEM (WS-LAB01$) ejecutó `ipconfig.exe /all`: consulta de la configuración de red. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F03",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:14 UTC, SYSTEM (WS-LAB01$) ejecutó `systeminfo.exe`: inventario del sistema operativo y del hardware. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F04",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:24 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c mkdir C:\\Users\\Public\\Documents\\Informes`: creación de la carpeta Informes. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F05",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:30 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c \"echo Resumen trimestral de inventario> C:\\Users\\Public\\Documents\\Informes\\resumen.txt\"`: escritura del fichero resumen.txt. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F06",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:35 UTC, SYSTEM (WS-LAB01$) ejecutó `tasklist.exe /v`: listado detallado de procesos. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F07",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:49:41 UTC, SYSTEM (WS-LAB01$) ejecutó `reg.exe query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run`: consulta (solo lectura) de la clave Run. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F08",
+      "kind": "lineage",
+      "required": true,
+      "statement": "Las 7 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F09",
+      "kind": "configuration",
+      "required": true,
+      "statement": "El valor Run `SecurityHealth` apunta a `%windir%\\system32\\SecurityHealthSystray.exe`. Es el valor por defecto de Windows: la clave se escribió por última vez el 2024-04-01 (procede de la imagen) y no cambió en el escenario.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F10",
+      "kind": "limitation",
+      "required": false,
+      "statement": "La creación de `C:\\Users\\Public\\Documents\\Informes\\resumen.txt` solo consta por la línea de comandos (4688): no hay auditoría del sistema de archivos, así que su existencia posterior y su contenido real no son verificables con estas evidencias.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F11",
+      "kind": "absence",
+      "required": true,
+      "statement": "No hubo cambios de cuentas ni de grupos durante el escenario, hasta la recogida de evidencias.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F12",
+      "kind": "absence",
+      "required": true,
+      "statement": "No se creó persistencia durante el escenario, hasta la recogida de evidencias: no se instaló ningún servicio (4697) ni se creó ninguna tarea programada (4698), y la clave Run no se modificó.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F13",
+      "kind": "absence",
+      "required": true,
+      "statement": "No hubo inicios de sesión fallidos durante el escenario, hasta la recogida de evidencias.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F14",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Actividad normal del sistema durante el escenario, toda benigna: 10× 4624 (SYSTEM tipo 5 por services.exe) con sus 4672; 6× 4702, actualizaciones de tareas de mantenimiento de Windows (PcaPatchDbTask, Schedule Scan, Schedule Work, SvcRestartTask); 2× 4799, enumeración de grupos (SearchIndexer.exe sobre Administrators; SearchIndexer.exe sobre Backup Operators).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W1-F15",
+      "kind": "deleted_artifact",
+      "required": false,
+      "statement": "`defaultuser0` no es una cuenta existente: en el SAM solo queda su clave eliminada, recuperada del espacio libre de la colmena (Deleted = True); la cuenta temporal de la instalación se eliminó (evento 4726 del 21/10 a las 16:45:03 UTC, antes del escenario).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "out of scope",
+      "found_with_fields": false
+    }
+  ],
+  "checked_findings": [
+    {
+      "index": 0,
+      "statement": "Se observan múltiples eventos de logon de SYSTEM (logon type 5) en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2135,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2178,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2207,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2217,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2234,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2243,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2252,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 1,
+      "statement": "Se observan eventos de logon con credenciales explícitas (4648) para Font Driver Host\\UMFD-0 y Font Driver Host\\UMFD-1 en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 2,
+      "statement": "Se observan eventos de creación de proceso (4688) con nombres de ejecutables no estándar en Windows: 'dxgiadaptercache.exe' (record_id 2177) y 'whoami.exe /all' (record_id 2343).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2177,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 3,
+      "statement": "Se observan múltiples asignaciones de privilegios especiales (4672) a SYSTEM en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2108,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2121,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2124,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2131,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2136,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2152,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2153,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2172,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2184,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2200,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2214,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2218,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2221,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2245,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2253,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 4,
+      "statement": "Se observan eventos de actualización de tareas programadas (4702) para tareas como OobeDiscovery (record_id 2268/2269) y KeyPreGenTask (record_id 2277) en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 5,
+      "statement": "No hay eventos de PowerShell-Operational.evtx (4104) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "PowerShell-Operational.evtx con event_ids [4104] y entries 0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 6,
+      "statement": "La actividad observada incluye la ejecución repetida de 'vdagent.exe' (Spice Agent) y 'qemu-ga.exe' (QEMU Guest Agent), lo que es compatible con un entorno virtualizado.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2274,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2310,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2312,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2314,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2316,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2318,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 7,
+      "statement": "No se puede afirmar actividad sospechosa en la colmena del Registro SOFTWARE para la ventana de investigación, ya que la última escritura de HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run está fuera del período analizado (2024-04-01T07:28:55.569Z).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": false,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    }
+  ]
+}

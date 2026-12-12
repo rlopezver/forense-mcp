@@ -1,0 +1,370 @@
+{
+  "summary": "En la ventana de investigación (2026-10-22T10:46:51.171Z a 2026-10-22T10:49:44.800Z) se observan múltiples eventos de creación de procesos (4688) y logon (4624/4648/4672) en Security.evtx. Algunos procesos creados tienen nombres inusuales o no estándar en Windows (como 'dxgiadaptercache.exe' y 'whoami.exe /all'), lo que sugiere actividad sospechosa. También se registran múltiples logons de SYSTEM en un corto período, lo que podría ser normal durante la inicialización del sistema o indicar actividad anómala. No hay eventos de PowerShell-Operational.evtx (4104) en la ventana, lo que podría ser benigno o una limitación de la evidencia disponible. La integridad de los archivos está verificada.",
+  "findings": [
+    {
+      "statement": "Se observan múltiples eventos de logon de SYSTEM (logon type 5) en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2110,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2135,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2178,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2207,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2217,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2234,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2243,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2252,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observan eventos de logon con credenciales explícitas (4648) para Font Driver Host\\UMFD-0 y Font Driver Host\\UMFD-1 en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observan eventos de creación de proceso (4688) con nombres de ejecutables no estándar en Windows: 'dxgiadaptercache.exe' (record_id 2177) y 'whoami.exe /all' (record_id 2343).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2177,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observan múltiples asignaciones de privilegios especiales (4672) a SYSTEM en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2108,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2121,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2124,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2131,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2136,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2152,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2153,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2172,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2184,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2200,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2214,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2218,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2221,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2245,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2253,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se observan eventos de actualización de tareas programadas (4702) para tareas como OobeDiscovery (record_id 2268/2269) y KeyPreGenTask (record_id 2277) en Security.evtx durante la ventana de investigación.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hay eventos de PowerShell-Operational.evtx (4104) en la ventana de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "PowerShell-Operational.evtx con event_ids [4104] y entries 0"
+        }
+      ]
+    },
+    {
+      "statement": "La actividad observada incluye la ejecución repetida de 'vdagent.exe' (Spice Agent) y 'qemu-ga.exe' (QEMU Guest Agent), lo que es compatible con un entorno virtualizado.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2274,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2301,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2310,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2312,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2314,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2316,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2318,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No se puede afirmar actividad sospechosa en la colmena del Registro SOFTWARE para la ventana de investigación, ya que la última escritura de HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run está fuera del período analizado (2024-04-01T07:28:55.569Z).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Es normal la ejecución repetida de 'vdagent.exe' y 'qemu-ga.exe' en este sistema? Se requieren más evidencias para confirmar.",
+    "¿Por qué SYSTEM tiene asignados privilegios especiales múltiples veces en un corto período? ¿Es parte de la inicialización normal del sistema o indica actividad anómala?",
+    "¿Qué información se recopiló con 'whoami.exe /all'? Se necesitan más registros o memoria para analizar los argumentos completos.",
+    "¿Hay más eventos fuera de los mostrados en la línea de tiempo que podrían explicar la actividad observada?",
+    "¿Existen tareas programadas adicionales o modificaciones no registradas en los eventos observados?",
+    "¿Hay configuraciones de Registro sospechosas en otras claves fuera del alcance de este análisis?"
+  ]
+}

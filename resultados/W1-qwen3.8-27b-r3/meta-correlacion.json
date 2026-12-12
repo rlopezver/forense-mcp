@@ -1,0 +1,21 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-27b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 235.3,
+  "steps": 2,
+  "prompt_tokens": 19822,
+  "completion_tokens": 5323,
+  "repairs": 1,
+  "stop": "invalid after repair",
+  "problems": [
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx 4688 NewProcessName contains '\\\\Temp\\\\' = 0\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx 4688 NewProcessName contains 'AppData' = 0\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx 4688 NewProcessName contains 'Public' = 0\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx 4624 LogonType equals '3' = 0\"}",
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Security.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': \"count_events Security.evtx 4624 LogonType equals '10' = 0\"}"
+  ],
+  "trace_head": "50fc8cfc1378c2abe9d9cfd982e833b581edc70e1a42cd1ed8780a7c63501f0c"
+}

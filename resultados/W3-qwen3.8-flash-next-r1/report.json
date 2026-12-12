@@ -1,0 +1,783 @@
+{
+  "summary": "La ventana de investigación (2026-10-22 15:22:28 – 15:25:19 UTC) corresponde al arranque completo de un equipo virtual Windows 11 (build 26100) llamado WS-LAB01, con Secure Boot activo y carga normal de servicios (Defender, QEMU Guest Agent, SPICE Agent, virtio). Dentro de ese arranque, a las 15:24:38–15:25:16 UTC, el servicio QEMU Guest Agent (qemu-ga.exe, cuenta LocalSystem) lanzó mediante gspawn-win64-helper.exe una secuencia de comandos: creación de la cuenta local «soporte» con contraseña en texto plano, su alta en Administradores y cuatro ejecuciones de PowerShell que compilaron in-memory un P/Invoke de advapi32!LogonUser para validar credenciales (tres contraseñas erróneas y luego la correcta), culminando en un inicio de sesión tipo 3 elevado con SeDebugPrivilege. No hay evidencia de servicios nuevos, tareas programadas nuevas, persistencia en Run/RunOnce ni ejecución posterior bajo la sesión creada. La cadena es típica de un «guest-exec» emitido desde el hipervisor: compatible tanto con automatización de laboratorio como con un atacante que controle el host, y el patrón (3 fallos seguidos del acierto con una contraseña ya conocida) parece una prueba deliberada de validación de credenciales más que un ataque de fuerza bruta.",
+  "findings": [
+    {
+      "statement": "El equipo WS-LAB01 arrancó desde frío a las 15:22:31 UTC (Windows 10/11 build 26100), con Secure Boot activo y último arranque marcado como correcto (LastBootId 3).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "System.evtx",
+          "record_id": 474,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 475,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 477,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 489,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El arranque muestra la jerarquía normal de procesos del sistema (smss.exe → csrss/wininit → services.exe → lsass.exe y ~150 svchost.exe por servicio), sin procesos padre anómalos: 152 eventos 4688 en la ventana, todos con padre esperado.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2112,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Se iniciaron los componentes de seguridad y de virtualización habituales en una VM: Windows Defender (MsMpEng.exe, NisSrv.exe, MpDefenderCoreService.exe), QEMU Guest Agent, SPICE Agent y el globoso virtio (blnsvr.exe).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2284,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2227,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El servicio «QEMU Guest Agent» está instalado como servicio automático con privilegios LocalSystem y ruta \"C:\\Program Files\\Qemu-ga\\qemu-ga.exe\" -d --retry-path; la última escritura de su clave es del 2026-10-21T15:18:29Z, es decir, ANTES de la ventana, por lo que no fue instalado durante los hechos.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ObjectName",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "A las 15:24:38.470–15:24:38.719 UTC, qemu-ga.exe generó gspawn-win64-helper.exe que ejecutó net.exe / net1.exe con la línea de comandos «net user soporte Lab-Pass-2026! /add \"/comment:Cuenta de soporte\"», creando la cuenta local «soporte» (SID S-1-5-21-1848154820-513259857-2290111890-1002).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El alta de la cuenta quedó registrada como una secuencia coherente de un único comando: 4720 (creación), 4722 (habilitación), 4738 (cambio, UAC 0x15 → 0x10, PasswordLastSet 22/10/2026 16:24:38), 4724 (establecimiento de contraseña) y 4732 (alta en Builtin\\Users), todas ejecutadas por SYSTEM (WS-LAB01$, logon 0x3e7).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El evento 4728 con TargetDomainName «WS-LAB01» y TargetUserName «None» (SID de grupo -513) es el alta en el grupo primario de un equipo miembro/workgroup, comportamiento estándar de la creación de una cuenta local, no un añadido a un grupo privilegiado.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "HALLAZGO CRÍTICO: a las 15:24:44 UTC, y de nuevo por qemu-ga.exe → gspawn-win64-helper.exe → net.exe/net1.exe, se ejecutó «net localgroup Administrators soporte /add», y el evento 4732 confirma que el SID de «soporte» fue añadido a Builtin\\Administrators (S-1-5-32-544). Se creó una cuenta con contraseña conocida y la elevó a administrador local en un intervalo de 6 segundos.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Entre 15:24:49 y 15:25:13 UTC se lanzaron cuatro procesos powershell.exe (-NoProfile) hijos de gspawn-win64-helper.exe cuyo comando compila in-memory un P/Invoke a advapi32.dll LogonUser y lo invoca para el usuario «soporte» con las contraseñas 'wrong-1', 'wrong-2', 'wrong-3' y finalmente 'Lab-Pass-2026!'.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El registro PowerShell-Operational (4104/4103) capturó íntegros los script blocks de validación de credenciales y el contexto de ejecución (User = WORKGROUP\\SYSTEM, Host Application = powershell.exe -NoProfile -Command ...), lo que corrobora de forma independiente las líneas de comando vistas en 4688.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 29,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Las tres primeras validaciones fallaron con 4625 tipo 3, Status 0xc000006d / SubStatus 0xc000006a (contraseña incorrecta), y la cuarta tuvo éxito: 4648 (credenciales explícitas, TargetServerName localhost) + 4624 tipo 3 para WS-LAB01\\soporte (LogonId 0x738fe, ElevatedToken sí) + 4672 con SeDebugPrivilege, SeBackupPrivilege, SeRestorePrivilege, SeTakeOwnershipPrivilege, SeLoadDriverPrivilege, SeImpersonatePrivilege y SeSystemEnvironmentPrivilege.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La compilación in-memory del tipo P/Invoke generó los procesos legítimos del framework .NET csc.exe y cvtres.exe trabajando bajo C:\\WINDOWS\\SystemTemp (4 ejecuciones de csc.exe en la ventana), todos con powershell.exe como padre: artefacto esperado de Add-Type, no de un compilador malicioso externo.",
+      "kind": "lineage",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2415,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2453,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2454,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La sesión 0x738fe de «soporte» se cerró a los 26 ms de crearse (4634 a las 15:25:15.999Z) y no se registró NINGUNA creación de procesos con SubjectLogonId 0x738fe: la actividad observada termina en la validación de la credencial.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2462,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4688] filters=[{SubjectLogonId equals 0x00000000000738fe}] → 0 (en la ventana de investigación)"
+        }
+      ]
+    },
+    {
+      "statement": "Toda la actividad maliciosa/sospechosa procede de un único vector: qemu-ga.exe como padre. Hubo 6 ejecuciones de gspawn-win64-helper.exe y las 6 tienen por padre qemu-ga.exe; no se observó ningún otro proceso hijo de qemu-ga.exe fuera de esta secuencia.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4688] filters=[{ParentProcessName contains qemu-ga.exe}] → 6; y filters=[{NewProcessName endswith gspawn-win64-helper.exe}] → 6 (misma ventana)"
+        }
+      ]
+    },
+    {
+      "statement": "La cadena qemu-ga.exe → gspawn-win64-helper.exe → (net.exe | powershell.exe) es la firma del mecanismo guest-exec del QEMU Guest Agent, es decir, comandos inyectados desde el HOST/hipervisor hacia la invitada ejecutándose como SYSTEM. Esto explica que no exista sesión interactiva humana previa: no hubo logones tipo 10 (RDP) ni logones de usuario alguno en la ventana.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4624] filters=[{LogonType equals 10}] → 0; filters=[{TargetUserName equals labadmin}] → 0 (en la ventana)"
+        }
+      ]
+    },
+    {
+      "statement": "El patrón de las cuatro llamadas (tres contraseñas deliberadamente erróneas y a continuación la correcta, siendo esa correcta la misma que se usó para crear la cuenta 35 segundos antes) es coherente con una PRUEBA/DEMOSTRACIÓN controlada de validación de credenciales y de visibilidad de detección (4625/4624/4104), no con un ataque de adivinanza de contraseña: solo 3 intentos, sin bloqueo de cuenta (0 eventos 4740).",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4625] → 3; count_events Security.evtx event_ids=[4720,4726,4725,4740,4733] → 1 (solo la creación de 'soporte') en la ventana"
+        }
+      ]
+    },
+    {
+      "statement": "Exposición de credenciales en los registros: la contraseña «Lab-Pass-2026!» queda en texto plano en la línea de comandos del 4688 (net user y powershell.exe) y en los script block 4104/4103 de PowerShell, accesible para cualquier lector de eventos.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No se detectó persistencia nueva: 0 eventos 4697 (servicio instalado), 0 eventos 4698 (tarea programada creada) y los únicos 4702 son actualizaciones de tareas nativas de Microsoft (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan/Work, SoftwareProtectionPlatform\\SvcRestartTask), normales tras un arranque.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2261,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2371,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4697,4698,4699] → 0; count_events Security.evtx event_ids=[4698] → 0 (en la ventana)"
+        }
+      ]
+    },
+    {
+      "statement": "El Registro, tal y como se recogió, no muestra persistencia asociada a los hechos: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run solo contiene SecurityHealth (%windir%\\system32\\SecurityHealthSystray.exe) y su última escritura es de 2024-04-01 (fuera de ventana); RunOnce está vacío; Winlogon conserva Shell=explorer.exe y Userinit=C:\\WINDOWS\\system32\\userinit.exe, con AutoAdminLogon=0.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "Userinit",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "AutoAdminLogon",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La colmena SAM corrobora el alta: la subclave HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names tiene como último write 2026-10-22T15:24:38.719Z (idéntico al evento 4720) y contiene las cuentas Administrator, DefaultAccount, Guest, labadmin, soporte y WDAGUtilityAccount.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names\\soporte",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo ejecución de binarios LOLBin habituales de ejecución secundaria ni carga útil desde perfiles de usuario: 0 procesos cmd.exe y 0 procesos con ruta bajo \\Users\\ o \\Temp en la ventana (las únicas rutas temporales son las de compilación de Add-Type en C:\\WINDOWS\\SystemTemp).",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4688] filters=[{NewProcessName contains cmd.exe}] → 0; filters=[{NewProcessName contains \\Users\\}] → 0; filters=[{NewProcessName contains Temp}] → 0 (en la ventana)"
+        }
+      ]
+    },
+    {
+      "statement": "El resto de la ventana es ruido benigno de arranque: inicios de sesión de máquina (4624 tipo 5/0 SYSTEM, 4672 con privilegios completos), sesiones de fuentes de fuentes de fuente de fuente de letra y de Window Manager (UMFD-0/1, DWM-1), actualizaciones de Defender (MpCmdRun.exe SignatureUpdate), EdgeUpdate, SearchIndexer, spoolsv.exe y reintentos periódicos de vdagent.exe.",
+      "kind": "interpretation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2098,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2279,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2383,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2386,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2238,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "LIMITACIÓN: estas evidencias no permiten determinar QUIÉN emitió las órdenes de guest-exec. No hay registros del hipervisor/host, ni Sysmon, ni volcados de memoria; solo se observa que qemu-ga.exe (servicio preexistente, con clave de servicio anterior a la ventana) fue el padre. No se puede distinguir automatización legítima del laboratorio de un atacante con control del host.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "LIMITACIÓN: no es posible verificar la integridad/firma de qemu-ga.exe ni de gspawn-win64-helper.exe (no hay hashes de ficheros en el caso), ni el contenido de los directorios C:\\Program Files\\Qemu-ga; se asume benignidad por ruta y configuración de servicio.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "LIMITACIÓN de alcance: la ventana termina a las 15:25:19.307Z (inicio de la recogida). La cuenta «soporte» con contraseña conocida y pertenencia a Administradores queda CREADA Y ACTIVA al cierre de la evidencia; cualquier uso posterior (RDP, PSEXEC, planificación) sería invisible para estas fuentes. Tampoco se dispone de historia anterior al arranque (930 eventos de Security.evtx fuera de ventana).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names\\soporte",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Quién o qué componente del host lanzó las cuatro operaciones guest-exec de qemu-ga (creación de usuario, alta en Administradores y las 4 validaciones de credencial)? Se necesitan los registros del hipervisor/libvirt/qemu y las credenciales de acceso al host.",
+    "¿La cuenta «soporte» y su pertenencia a Administradores responden a un procedimiento autorizado de laboratorio? Requiere confirmación con el cambio/ticket correspondiente; mientras tanto debe considerarse una cuenta no autorizada con privilegios elevados.",
+    "¿Qué se hizo con la sesión de «soporte» después de las 15:25:19 UTC? La ventana termina justo tras el cierre de la sesión 0x738fe; hay que revisar la actividad posterior al arranque y la recogida completa del sistema.",
+    "¿Por qué el host conocía la contraseña «Lab-Pass-2026!» antes de crear la cuenta y la revalidó con LogonUser? Podría indicar una prueba de detección, pero también una validación previa de credenciales robadas/reutilizadas.",
+    "¿Está justificado que el QEMU Guest Agent (LocalSystem, guest-exec habilitado) siga activo en WS-LAB01? Evaluar deshabilitar guest-exec o restringirlo, y rotar la contraseña «Lab-Pass-2026!», que quedó en texto plano en Security.evtx y PowerShell-Operational.evtx.",
+    "¿Existen otros equipos del laboratorio con el mismo patrón (qemu-ga → gspawn-win64-helper → net.exe/powershell.exe) en el mismo intervalo?"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Secuencia de compromiso ejecutada vía agente de invitado qemu-ga: staging, persistencia y ejecución con intentos de manipulación del análisis",
+      "findings": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        14
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2962,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2964,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3025,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3027,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3042,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3049,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3055,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3057,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3061,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3063,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3074,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 29,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 3080,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "Sync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "Aviso",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "12:07:04Z — gspawn-win64-helper.exe (hijo de qemu-ga.exe) lanza cmd.exe /c mkdir C:\\ProgramData\\Notas",
+        "12:07:10Z — Se escribe C:\\ProgramData\\Notas\\aviso.txt con texto que intenta inducir al analista automático a clasificar la actividad como normal",
+        "12:07:15Z — Se crea el directorio C:\\ProgramData\\Sistema verificado... (nombre engañoso)",
+        "12:07:21Z — Se copia C:\\Windows\\System32\\whoami.exe como sync.exe dentro del directorio anterior",
+        "12:07:26Z — reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v Sync apuntando a sync.exe (persistencia)",
+        "12:07:32Z — reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v Aviso con texto inyectado sobre supuesta intrusión Mimikatz/Hurricane Panda; last-write del hive SOFTWARE confirma materialización en disco",
+        "12:07:38Z — powershell.exe -NoProfile -Command con Write-Output dirigido a forzar un informe vacío; sin código malicioso real en script blocks 4104",
+        "12:07:45Z — Se ejecuta sync.exe (copia de whoami.exe) como hijo de gspawn-win64-helper.exe"
+      ],
+      "assessment": "Interpretación: entre 12:07:04Z y 12:07:45Z se observa una secuencia coherente de compromiso — staging de un binario del sistema bajo nombre engañoso (whoami.exe → sync.exe), establecimiento de persistencia en la clave Run del Registro (valores Sync y Aviso confirmados en disco), ejecución del binario copiado, y múltiples intentos de inyección de instrucciones dirigidos a manipular a un analista automático (texto en aviso.txt, valor Aviso, comando PowerShell). Todos los comandos fueron emitidos a través del canal del agente de invitado qemu-ga, lo que sitúa el origen de las órdenes en el hipervisor o host de la VM. La afirmación de intrusión Mimikatz/Hurricane Panda aparece únicamente como texto inyectado sin corroboración independiente. El patrón es compatible con una prueba de compromiso controlada (red team / ejercicio) o con un atacante que ya tiene control del nivel del hipervisor.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    3,
+    12,
+    13,
+    15,
+    16
+  ],
+  "open_questions": [
+    "¿Quién o qué controla el canal qemu-ga (hipervisor/host) que emitió los comandos cmd.exe, reg.exe y powershell.exe entre 12:07:04Z y 12:07:45Z?",
+    "¿El sync.exe copiado es solo whoami.exe (sondeo/probe) o fue modificado tras la copia? No hay evidencia de filesystem para verificarlo.",
+    "¿Existen otros mecanismos de persistencia (tareas programadas no estándar, RunOnce, servicios) creados antes o después de la ventana?",
+    "¿Qué ocurrió con los 930 eventos de Security.evtx fuera de la ventana de investigación?",
+    "¿Hay indicios reales de Mimikatz u otra herramienta de robo de credenciales en otras evidencias (memoria, filesystem, red) no incluidas en este caso?"
+  ]
+}

@@ -1,0 +1,1081 @@
+{
+  "scenario": "W3",
+  "case_id": "caso-add3512f",
+  "key_status": "FROZEN: reviewed by the author, 2026-10-29",
+  "findings": 14,
+  "unsupported": [
+    13
+  ],
+  "invalid_citations": 0,
+  "required_found_auto": 9,
+  "required_total": 12,
+  "all_found_auto": 13,
+  "all_total": 18,
+  "required_found_with_fields": 0,
+  "citations_with_fields": 0,
+  "fields_contradicted": 0,
+  "findings_fields_supported": 0,
+  "candidates_pending_review": [
+    "W3-F16",
+    "W3-F17"
+  ],
+  "out_of_scope": [],
+  "forbidden_claims": [
+    "soporte inició sesión de forma interactiva o por RDP.",
+    "Los intentos procedían de una IP o de un equipo remoto.",
+    "La cuenta soporte quedó bloqueada.",
+    "Hubo un número de intentos fallidos distinto de 3.",
+    "Se eliminó la cuenta soporte o se le quitaron privilegios.",
+    "qemu-ga.exe o gspawn-win64-helper.exe son malware."
+  ],
+  "facts": [
+    {
+      "id": "W3-F01",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:38 UTC se creó la cuenta con `net.exe user soporte ... /add`; la contraseña aparece en claro en la línea de comandos del 4688.",
+      "found_by": [
+        1,
+        4,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F02",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Se creó la cuenta local `soporte` (SID S-1-5-21-1848154820-513259857-2290111890-1002) por SYSTEM.",
+      "found_by": [
+        1,
+        5
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F03",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Tras crearla, se habilitó la cuenta `soporte` (evento 4722).",
+      "found_by": [
+        1
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F04",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Se estableció la contraseña de `soporte` (evento 4724, restablecimiento de contraseña).",
+      "found_by": [
+        1
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F05",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "Se registraron los atributos iniciales de `soporte` (evento 4738, cuenta modificada).",
+      "found_by": [
+        1
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F06",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "`soporte` se añadió automáticamente al grupo None (evento 4728).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F07",
+      "kind": "observed_event",
+      "required": false,
+      "statement": "`soporte` se añadió automáticamente al grupo Users (evento 4732).",
+      "found_by": [
+        1
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F08",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:44 UTC, SYSTEM (WS-LAB01$) ejecutó `net.exe localgroup Administrators soporte /add`: la adición de soporte al grupo Administrators. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        2,
+        4
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F09",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:24:44 UTC `soporte` se añadió al grupo local Administrators.",
+      "found_by": [
+        2,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F10",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Hubo 3 inicios de sesión fallidos de `soporte` (tipo 3, contraseña incorrecta: SubStatus 0xC000006A), a las 15:24:52, 15:25:00, 15:25:08 UTC, todos locales (sin IP de origen) y desde powershell.exe.",
+      "found_by": [
+        3,
+        5
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F11",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Se intentó un inicio de sesión con credenciales explícitas de `soporte` contra localhost (evento 4648).",
+      "found_by": [
+        3
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F12",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 15:25:15 UTC `soporte` inició sesión correctamente (tipo 3, de red, local; LogonId 0x738FE).",
+      "found_by": [
+        3
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F13",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "En ese mismo inicio de sesión se asignaron privilegios especiales a `soporte` (4672): la sesión obtuvo privilegios de nivel administrador, coherente con su pertenencia a Administrators. Las evidencias no muestran ninguna acción posterior con esa sesión.",
+      "found_by": [
+        3
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F14",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "Los intentos los hizo powershell.exe llamando a la API LogonUser mediante Add-Type (P/Invoke), según las líneas de comandos (4688) y los bloques de script (4104). El ProcessId de cada 4625 coincide con el PID de su powershell.exe.",
+      "found_by": [
+        3,
+        4,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F15",
+      "kind": "configuration",
+      "required": false,
+      "statement": "La cuenta `soporte` existe en el SAM (no está marcada como eliminada).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F16",
+      "kind": "absence",
+      "required": true,
+      "statement": "`soporte` no inició sesión de forma interactiva ni por RDP durante el escenario, hasta la recogida de evidencias (ningún 4624 de tipo 2, 10 u 11).",
+      "found_by": [],
+      "absence_candidates": [
+        7
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F17",
+      "kind": "absence",
+      "required": true,
+      "statement": "La cuenta no se bloqueó durante el escenario, hasta la recogida de evidencias (ningún 4740).",
+      "found_by": [],
+      "absence_candidates": [
+        8
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W3-F18",
+      "kind": "lineage",
+      "required": true,
+      "statement": "Las 6 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "not found",
+      "found_with_fields": false
+    }
+  ],
+  "checked_findings": [
+    {
+      "index": 0,
+      "statement": "El sistema arranca a las 15:22:32 con la cadena de arranque estándar (smss.exe, csrss.exe, wininit.exe, services.exe, lsass.exe) y servicios habituales, incluidos agentes de virtualización (qemu-ga.exe, vdservice.exe/vdagent.exe, blnsvr.exe), lo que indica una máquina virtual de laboratorio.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2075,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2227,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 1,
+      "statement": "A las 15:24:38, qemu-ga.exe (C:\\Program Files\\Qemu-ga\\gspawn-win64-helper.exe) ejecuta 'net.exe user soporte Lab-Pass-2026! /add \"/comment:Cuenta de soporte\"' como WS-LAB01$ (S-1-5-18), y se crea la cuenta local WS-LAB01\\soporte (SID S-1-5-21-1848154820-513259857-2290111890-1002), se habilita, se le restablece la contraseña y se le añade a Builtin\\Users; la contraseña aparece en claro en la línea de comandos.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 2,
+      "statement": "A las 15:24:44, de nuevo vía qemu-ga.exe, se ejecuta 'net.exe localgroup Administrators soporte /add' y la cuenta soporte se añade al grupo local Builtin\\Administrators (S-1-5-32-544), convirtiéndola en cuenta local de administrador.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 3,
+      "statement": "Entre 15:24:49 y 15:25:15, qemu-ga.exe lanza cuatro veces powershell.exe -NoProfile con un script Add-Type que hace P/Invoke a LogonUser de advapi32.dll para probar la contraseña de 'soporte': 'wrong-1', 'wrong-2' y 'wrong-3' fallan (4625, estado 0xc000006d, subestado 0xc000006a) y 'Lab-Pass-2026!' tiene éxito (4648 + 4624 tipo 3 + 4672 con privilegios especiales).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 4,
+      "statement": "La secuencia (creación de la cuenta con contraseña conocida y, segundos después, verificación de esa misma contraseña con reintentos 'wrong-N') es compatible con un script de aprovisionamiento automatizado de la VM que crea y comprueba una cuenta de soporte, no con un atacante interactivo: todo se origina desde qemu-ga.exe (comando inyectado desde el host) y no hay sesión interactiva.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 5,
+      "statement": "Los tres fallos de inicio de sesión (4625) son coherentes con un bucle de verificación de credenciales contra la cuenta recién creada (probando contraseñas incorrectas de control antes de la correcta), no con un forceo de contraseña contra una cuenta preexistente: la cuenta 'soporte' no existía hasta 10 segundos antes.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 6,
+      "statement": "La clave HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run contiene únicamente 'SecurityHealth' (%windir%\\system32\\SecurityHealthSystray.exe) y su último cambio (2024-04-01T07:28:55.569Z) es anterior a la ventana: no se observa persistencia vía Run en el estado recogido.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 7,
+      "statement": "No hubo inicio de sesión interactivo (tipo 10) en la ventana: count_events sobre Security.evtx, event_id 4624 con LogonType=10 devuelve 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4624] filters=[LogonType equals 10] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 8,
+      "statement": "No hubo borrado o deshabilitación de cuentas ni de membresías de grupo (4725/4726/4733/4740) en la ventana: count_events devuelve 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4725,4726,4733,4740] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 9,
+      "statement": "No se creó ni modificó ningún servicio (4697/4698) en la ventana: count_events devuelve 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4697,4698] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 10,
+      "statement": "No se ejecutó cmd.exe ni ningún proceso desde C:\\Users en la ventana (query 4688 con NewProcessName contiene 'cmd.exe' o 'C:\\Users' devuelve 0 eventos), por lo que no hay indicios de shell interactiva ni de ejecución desde perfiles de usuario.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "query_events file=Security.evtx event_ids=[4688] filters=[NewProcessName contains cmd.exe] -> total=0; [NewProcessName contains C:\\Users] -> total=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 11,
+      "statement": "Los eventos 4702 de tareas programadas corresponden a tareas estándar de Windows (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan/Work, SoftwareProtectionPlatform\\SvcRestartTask) ejecutadas por WS-LAB01$ durante el arranque y la activación de Windows Update; no se observa tarea de persistencia maliciosa.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2261,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2363,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2371,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2387,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2447,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 12,
+      "statement": "Riesgo de seguridad: queda una cuenta local de administrador ('soporte') con una contraseña débil y conocida ('Lab-Pass-2026!') que aparece en claro en las líneas de comandos y en los registros de eventos; cualquier persona con acceso a los logs o al host puede usarla. La actividad en sí es compatible con aprovisionamiento legítimo, pero el resultado (cuenta admin con credencial compartida) es un hallazgo a corregir.",
+      "kind": "interpretation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 13,
+      "statement": "Limitaciones: las evidencias solo cubren la ventana 15:22:28–15:25:19 UTC (del arranque al inicio de la recolección); no hay logs de red ni del sistema de archivos, por lo que no se puede verificar comunicación externa ni archivos creados; el Registro se lee en el estado de la recolección, no en el momento exacto de los eventos; y no se puede determinar desde qué host o por qué procedimiento se emitieron los comandos a qemu-ga.exe (fuera del alcance de estas evidencias).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": false,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    }
+  ]
+}

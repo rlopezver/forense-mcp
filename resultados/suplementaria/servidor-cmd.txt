@@ -1,0 +1,1 @@
+~/src/llama.cpp-fnmtp/build-vk/bin/llama-server --host 127.0.0.1 --port 10099 -ngl 999 -fa on --jinja -m /data/models/unsloth/Qwen3.8-Flash-Next-GGUF/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf -md /data/models/EasiiX/Qwen3.8-Flash-Next-MTP-Strix-Halo-GGUF/mtp-Qwen3.8-Flash-Next-hc-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 --parallel 1 -c 262144 -ub 2048 

@@ -1,0 +1,18 @@
+{
+  "role": "informe",
+  "model": "qwen3.8-27b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 265.4,
+  "steps": 2,
+  "prompt_tokens": 22350,
+  "completion_tokens": 6012,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "cita que el triaje no hizo: `SOFTWARE Run\\LabSync`",
+    "cita que el triaje no hizo: `SOFTWARE Run\\LabSync`"
+  ],
+  "trace_head": "e8bcb9a554b93b4cf322ebecd7697aa839db0d470f0947d364265a456ac9262b"
+}

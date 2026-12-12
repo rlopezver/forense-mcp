@@ -1,0 +1,25 @@
+{
+  "role": "informe",
+  "model": "mistral-small-4",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 361.6,
+  "steps": 2,
+  "prompt_tokens": 37315,
+  "completion_tokens": 6744,
+  "repairs": 1,
+  "stop": "invalid after repair",
+  "problems": [
+    "el informe no dice que es apoyo al análisis y no un dictamen",
+    "falta la sección: 1. Resumen ejecutivo",
+    "falta la sección: 2. Alcance y limitaciones",
+    "falta la sección: 3. Cronología de lo observado",
+    "falta la sección: 4. Configuración",
+    "falta la sección: 5. Ausencias respaldadas por recuentos",
+    "falta la sección: 6. Incidentes",
+    "falta la sección: 7. Interpretaciones",
+    "falta la sección: 8. Preguntas abiertas"
+  ],
+  "trace_head": "3b03b5bbe8441899d1063750626cbd608aecd154385a506ca749e9283622f5a7"
+}

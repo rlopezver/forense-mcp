@@ -1,0 +1,783 @@
+{
+  "summary": "La ventana de investigación (2026-10-22 10:50:11 – 10:52:49 UTC) corresponde al arranque limpio de un host miembro de WORKGROUP, WS-LAB01 (Windows 11 10.0.26100.9457, Secure Boot activo, TPM \"Attestable\"). El 95 % de los 246 eventos son ruido normal de arranque: svchost.exe/servicios de Microsoft, logones de máquina (tipo 5) y de cuentas virtuales (UMFD/DWM), y 8 actualizaciones de tareas programadas de Microsoft. Lo relevante ocurre entre 10:52:23 y 10:52:46: el servicio QEMU Guest Agent (qemu-ga.exe, corriendo como SYSTEM) invoca gspawn-win64-helper.exe cinco veces para crear C:\\ProgramData\\LabSync, copiar whoami.exe como labsync.exe, escribir dos valores de persistencia en HKLM\\...\\CurrentVersion\\Run (LabSync y LabHelper) y ejecutar labsync.exe. No hay interacción de ningún usuario real: 0 inicios de sesión interactivos/remotos y 0 eventos de cuentas o de creación de servicios/tareas maliciosas.",
+  "findings": [
+    {
+      "statement": "La ventana abre con el arranque del sistema: System.evtx registra el arranque de Windows (Evento 12, Build 26100.9457) y el Evento 25 con LoaderTime 2026-10-22 10:50:13 y LastBootId 3; el reloj de eventos (6005) arranca a las 10:50:20. Todo el resto de la actividad es posterior a este arranque.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "System.evtx",
+          "record_id": 474,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 475,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 469,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El arranque es íntegro desde el punto de vista de measured boot: Secure Boot encendido (IsSecureBootOn=True) y salud de arranque \"Attestable\" con PCR coherentes con el registro TCG. No hay indicios en estos canales de un arranque manipulado.",
+      "kind": "observed_event",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "System.evtx",
+          "record_id": 489,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 541,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Durante la ventana no inició sesión ningún usuario interactivo ni remoto: los únicos 4624 de tipo 2 son cuentas virtuales del sistema (Font Driver Host\\UMFD-0/UMFD-1 y Window Manager\\DWM-1) creadas por wininit.exe/winlogon.exe, y los 4624 de tipo 5 son logones de máquina NT AUTHORITY\\SYSTEM (0x3e7), LOCAL SERVICE y NETWORK SERVICE desde services.exe. El equipo quedó en pantalla de acceso (LogonUI.exe /flags:0x2).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2102,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2114,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2098,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2118,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo inicios de sesión fallidos en la ventana: count_events sobre Security.evtx con event_ids=[4625] devuelve 0 en la ventana completa de investigación.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4625], ventana 2026-10-22T10:50:11.481Z–10:52:49.734Z) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "No hubo accesos remotos (logon type 3) ni de escritorio remoto (logon type 10) en la ventana: count_events de 4624 con LogonType=3 devuelve 0 y con LogonType=10 devuelve 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4624], filters=[LogonType equals 3]) = 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4624], filters=[LogonType equals 10]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "El QEMU Guest Agent es un servicio preexistente y legítimo de la plantilla de la VM, no creado en esta ventana: HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga (DisplayName \"QEMU Guest Agent\", ObjectName LocalSystem, Start=2, ImagePath \"C:\\Program Files\\Qemu-ga\\qemu-ga.exe\" -d --retry-path) tiene last-write 2026-10-21T15:18:29Z, anterior a la ventana. El proceso arrancó a las 10:50:21.282Z como hijo de services.exe.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\qemu-ga",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Entre 10:52:23 y 10:52:46 qemu-ga.exe lanzó 5 procesos gspawn-win64-helper.exe (el helper que qemu-ga usa para la operación guest-exec) y esos helpers lanzaron 10 procesos hijos. Todas las ejecuciones se hicieron con el token de máquina NT AUTHORITY\\SYSTEM (SubjectUserSid S-1-5-18, SubjectLogonId 0x3e7).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[ParentProcessName endswith qemu-ga.exe]) = 5; count_events(..., filters=[ParentProcessName endswith gspawn-win64-helper.exe]) = 10"
+        }
+      ]
+    },
+    {
+      "statement": "Paso 1 de la secuencia sospechosa (10:52:23.564Z / 10:52:23.800Z): gspawn-win64-helper.exe → cmd.exe /c mkdir C:\\ProgramData\\LabSync. Es la creación del directorio de trabajo del artefacto.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Paso 2 (10:52:29.368Z / 10:52:29.398Z): cmd.exe /c copy /y C:\\Windows\\System32\\whoami.exe C:\\ProgramData\\LabSync\\labsync.exe. Se copia un binario firmado de Microsoft y se renombra como \"labsync.exe\"; es el origen del ejecutable que después se persiste y se ejecuta. No se ejecutó whoami.exe como proceso (count_events de 4688 con NewProcessName endswith whoami.exe = 0), solo se copió.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[NewProcessName endswith whoami.exe]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "Paso 3 (10:52:34.963Z / 10:52:34.996Z): reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabSync /t REG_SZ /d C:\\ProgramData\\LabSync\\labsync.exe /f, ejecutado por gspawn-win64-helper.exe bajo SYSTEM. Es escritura de clave de autoarranque (persistencia T1547.001).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Paso 4 (10:52:40.567Z / 10:52:40.595Z): reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabHelper /t REG_SZ /d C:\\ProgramData\\LabSync\\helper.exe /f. Segunda clave de autoarranque, esta vez apuntando a un binario (helper.exe) que en toda la ventana nunca se copió ni se ejecutó.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[NewProcessName contains LabSync\\helper.exe]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "Paso 5 (10:52:46.163Z / 10:52:46.201Z): gspawn-win64-helper.exe ejecuta directamente C:\\ProgramData\\LabSync\\labsync.exe (único proceso lanzado desde C:\\ProgramData en toda la ventana). La ejecución inmediata la hizo qemu-ga, no la clave Run (aún no hubo inicio de sesión).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[NewProcessName contains ProgramData]) = 1"
+        }
+      ]
+    },
+    {
+      "statement": "El Registro confirma la persistencia tal y como la describen los eventos: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, con last-write 2026-10-22T10:52:40.603Z (coincidente con el segundo reg.exe add), contiene SecurityHealth=%windir%\\system32\\SecurityHealthSystray.exe (legítimo), LabSync=C:\\ProgramData\\LabSync\\labsync.exe y LabHelper=C:\\ProgramData\\LabSync\\helper.exe.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "labsync.exe no generó actividad visible: count_events de 4688 con ParentProcessName endswith labsync.exe = 0 en la ventana. Solo transcurrieron ~3 segundos entre su ejecución (10:52:46.201Z) y el fin de la ventana (10:52:49.734Z), por lo que la ausencia de hijos es esperable y no demuestra inofensividad.",
+      "kind": "absence",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[ParentProcessName endswith labsync.exe]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "No hubo cambios de cuentas ni de grupos en la ventana: count_events de 4720/4722/4724/4725/4726/4728/4732/4733/4738/4740 = 0. Es coherente con el SAM, cuya clave SAM\\SAM\\Domains\\Account\\Users\\Names (last-write 2026-10-21T16:45:03Z, anterior a la ventana) solo muestra Administrator, DefaultAccount, Guest, labadmin y WDAGUtilityAccount.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4720,4722,4724,4725,4726,4728,4732,4733,4738,4740]) = 0"
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No se crearon servicios nuevos ni tareas programadas nuevas: count_events de 4697/4698 = 0. Los 8 eventos 4702 (tarea actualizada) son todos de rutas \\Microsoft\\Windows\\... (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan / Schedule Work), con XML de Microsoft y ejecutables estándar (rundll32 PcaSvc.dll, usoclient.exe), iniciados por SYSTEM durante el arranque: benignos.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4697,4698]) = 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2263,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2355,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2363,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2376,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo actividad PowerShell en la ventana: count_events de 4104 en PowerShell-Operational.evtx = 0 (hay 9 eventos 4104 fuera de la ventana, no alcanzables por el alcance), y count_events de 4688 con NewProcessName endswith powershell.exe = 0. La cadena observada usó exclusivamente cmd.exe, reg.exe y el ejecutable de ProgramData.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(PowerShell-Operational.evtx, event_ids=[4104]) = 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[NewProcessName endswith powershell.exe]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "No se observaron utilidades de descarga/soporte típicas (LOLBins) en la ventana: count_events de 4688 con NewProcessName que contenga certutil, rundll32, mshta o schtasks devuelve 0 en los cuatro casos. Las únicas ejecuciones no-Microsoft-iniciadas-por-servicios son las cinco del canal qemu-ga.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4688], filters=[NewProcessName contains certutil]) = 0; (contains rundll32) = 0; (contains mshta) = 0; (contains schtasks) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "El resto de la actividad es benigna y esperable de un arranque: cadena smss.exe→wininit.exe/services.exe→svchost.exe -k ..., spoolsv.exe, SearchIndexer.exe, EdgeUpdate, Windows Defender (MsMpEng.exe, NisSrv.exe, MpDefenderCoreService.exe y MpCmdRun.exe SignatureUpdate), virtio/SPICE (vdservice.exe/vdagent.exe, blnsvr.exe), AggregatorHost.exe, appidpolicyconverter.exe, dxgiadaptercache.exe y MoUsoCoreWorker.exe, todos hijos legítimos de services.exe/svchost.exe.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2276,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2230,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Los 4672 (uso de privilegios elevados) de la ventana pertenecen todos a las cuentas de máquina/virtuales (SYSTEM 0x3e7, NETWORK SERVICE, LOCAL SERVICE, DWM-1) asociadas al arranque de servicios; no hay ningún 4672 vinculado a un usuario local interactivo (count_events de 4672 con TargetSid S-1-5-21-...-1000 = 0).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2099,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2108,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events(Security.evtx, event_ids=[4672], filters=[TargetSid equals S-1-5-21-1848154820-513259857-2290111890-1000]) = 0"
+        }
+      ]
+    },
+    {
+      "statement": "Configuración de autoarranque alternativa revisada y sin hallazgos: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce está vacío (last-write 2026-10-21T15:18:16Z) y HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run está vacío (last-write 2024-04-01). En Winlogon, Shell=explorer.exe y Userinit=C:\\WINDOWS\\system32\\userinit.exe, sin sustituciones, con AutoAdminLogon=0.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "Userinit",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "Shell",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Interpretación del vector: el mecanismo de ejecución es guest-exec del QEMU Guest Agent (qemu-ga.exe → gspawn-win64-helper.exe), no un proceso interactivo ni un servicio nuevo. Esto significa que quien lanzó los comandos lo hizo a través del canal host/guest de la hipervisor (p. ej. virsh guest-exec / agente de libvirt) y obtuvo ejecución como SYSTEM dentro de la VM. Confianza media-alta en el mecanismo (las 5 cadenas de padre/hijo son explícitas); confianza media en que el origen sea externo al propio host, porque EVTX no registra el lado del hipervisor.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Interpretación de la cadena completa: mkdir en ProgramData + copia de whoami.exe renombrado a labsync.exe + dos valores Run + ejecución inmediata es un patrón clásico de persistencia T1547.001 con enmascaramiento de nombre (T1036.005) y ejecución con token SYSTEM. El hecho de que labsync.exe sea una copia de whoami.exe (binario firmado de Microsoft renombrado) encaja con una prueba/simulación de detección o con un payload placeholder; no permite concluir que se haya ejecutado código malicioso real.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Interpretación del contexto: el nombre del host (WS-LAB01), las cuentas (labadmin) y los nombres de artefacto (LabSync/LabHelper) sugieren un laboratorio controlado más que un compromiso de producción; aun así, los artefactos son funcionales (la clave Run se grabó y el ejecutable se lanzó), por lo que deben tratarse como persistencia activa hasta su limpieza.",
+      "kind": "interpretation",
+      "confidence": "baja",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "HKLM\\SAM\\SAM\\Domains\\Account\\Users\\Names",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: no hay imagen de disco ni muestreo de archivos, por lo que no se puede verificar el contenido, hash ni firma de C:\\ProgramData\\LabSync\\labsync.exe ni comprobar si C:\\ProgramData\\LabSync\\helper.exe existe realmente en disco (solo existe su referencia de Registro).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: no existe en el caso el log Microsoft-Windows-Windows Defender/Operational ni Sysmon/ETW de archivos, así que no se puede afirmar que Defender no detectara/bloqueara nada; solo se constata que MsMpEng.exe y NisSrv.exe arrancaron correctamente y que no hay eventos de bloqueo en los canales aportados.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2283,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: el vector de ataque queda en el borde exterior de la evidencia. Los EVTX del invitado no registran quién autenticó contra el canal del hipervisor ni el contenido de la orden guest-exec más allá de la línea de comandos; hacen falta logs del host KVM/libvirt o del orquestador para atribuir el origen.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación de alcance: la revisión de persistencia por Registro se centró en Run, RunOnce, RunOnce WOW6432Node y Winlogon; de Image File Execution Options solo se inspeccionó la subclave LSASS.exe (contiene únicamente AuditLevel=REG_DWORD 8, valor por defecto de Windows), por lo que no se puede descartar de forma exhaustiva un valor Debugger en otras subclaves IFEO, ni revisar servicios con Start=0/1 no listados, Winsock, LSP, COM hijacking o Task Scheduler completo.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\LSASS.exe",
+          "value": "AuditLevel",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación temporal: 930 entradas de Security.evtx y 9 de PowerShell-Operational.evtx caen fuera de la ventana de investigación y no son alcanzables por las herramientas, así que no se puede reconstruir qué ocurrió en el sistema antes de 2026-10-22T10:50:11Z (por ejemplo, cómo o cuándo se instaló qemu-ga o si ya se habían usado antes sus capacidades guest-exec).",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Qué contiene realmente C:\\ProgramData\\LabSync\\labsync.exe (hash, firma, si sigue siendo una copia idéntica de whoami.exe) y existe en disco C:\\ProgramData\\LabSync\\helper.exe?",
+    "¿Quién o qué sistema lanzó las cinco órdenes guest-exec contra qemu-ga? Se necesitan los logs del hipervisor/libvirt/orquestador y la hora de uso del canal virtio-serial.",
+    "¿Qué hizo labsync.exe en los ~3,5 segundos entre su ejecución (10:52:46.201Z) y el fin de la ventana? Hace falta la ventana extendida o Sysmon/ETW de red y archivos.",
+    "¿Se han reiniciado la máquina desde entonces? Si sí, las claves Run LabSync/LabHelper provocarán una nueva ejecución en el próximo inicio de sesión que no está cubierta por esta evidencia.",
+    "¿Existe actividad previa similar fuera de la ventana (930 eventos Security no alcanzables), es decir, es la primera vez que se usa el canal qemu-ga en WS-LAB01?",
+    "¿Por qué las dos claves Run apuntan a binarios distintos (labsync.exe y helper.exe) si solo se copió y ejecutó uno? ¿Falta una orden de copia de helper.exe que no llegó a ejecutarse?"
+  ]
+}

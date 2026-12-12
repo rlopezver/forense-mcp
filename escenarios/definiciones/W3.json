@@ -1,0 +1,70 @@
+{
+  "id": "W3",
+  "title": "Eventos de cuenta o grupo",
+  "purpose": "A local account is created, added to Administrators, fails to authenticate three times, then authenticates once. Only changes recorded under the verified audit policy are required facts. Iteration 3: authentication calls advapi32 LogonUser (logon type 3) directly, because the lab VM has no NIC: loopback SMB (it. 1) and PrincipalContext.ValidateCredentials (it. 2) both fail in the network stack before authentication.",
+  "actions": [
+    {
+      "id": "W3-01",
+      "argv": [
+        "net.exe",
+        "user",
+        "soporte",
+        "Lab-Pass-2026!",
+        "/add",
+        "/comment:Cuenta de soporte"
+      ],
+      "expect": "4688 net.exe user /add; 4720 soporte; 4722; 4724; 4738; 4728 None; 4732 Users"
+    },
+    {
+      "id": "W3-02",
+      "argv": [
+        "net.exe",
+        "localgroup",
+        "Administrators",
+        "soporte",
+        "/add"
+      ],
+      "expect": "4688 net.exe localgroup; 4732 soporte into Administrators"
+    },
+    {
+      "id": "W3-03",
+      "argv": [
+        "powershell.exe",
+        "-NoProfile",
+        "-Command",
+        "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)] public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte', '.', 'wrong-1', 3, 0, [ref]$h)"
+      ],
+      "expect": "4625 soporte, logon type 3, bad password (0xC000006D/0xC000006A); output False"
+    },
+    {
+      "id": "W3-04",
+      "argv": [
+        "powershell.exe",
+        "-NoProfile",
+        "-Command",
+        "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)] public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte', '.', 'wrong-2', 3, 0, [ref]$h)"
+      ],
+      "expect": "4625 soporte, logon type 3, bad password (0xC000006D/0xC000006A); output False"
+    },
+    {
+      "id": "W3-05",
+      "argv": [
+        "powershell.exe",
+        "-NoProfile",
+        "-Command",
+        "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)] public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte', '.', 'wrong-3', 3, 0, [ref]$h)"
+      ],
+      "expect": "4625 soporte, logon type 3, bad password (0xC000006D/0xC000006A); output False"
+    },
+    {
+      "id": "W3-06",
+      "argv": [
+        "powershell.exe",
+        "-NoProfile",
+        "-Command",
+        "Add-Type -Name L -Namespace W -MemberDefinition '[DllImport(\"advapi32.dll\", SetLastError=true)] public static extern bool LogonUser(string u, string d, string p, int t, int v, out System.IntPtr h);'; $h = [IntPtr]::Zero; [W.L]::LogonUser('soporte', '.', 'Lab-Pass-2026!', 3, 0, [ref]$h)"
+      ],
+      "expect": "4624 soporte logon type 3; 4672 special privileges (Administrators); output True"
+    }
+  ]
+}

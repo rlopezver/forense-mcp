@@ -1,0 +1,17 @@
+{
+  "role": "informe",
+  "model": "qwen4-35b-a3b:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "5dcea2c5c11173244b9b1b817081f61d7146cdef9f95a4d4fdcf7ed976b246a4",
+  "seconds": 56.5,
+  "steps": 2,
+  "prompt_tokens": 13412,
+  "completion_tokens": 6765,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "cita en las preguntas abiertas: `Security.evtx#2406`"
+  ],
+  "trace_head": "4b742950b717d5a9b8735053eea6268d0f9288f6241bdae80217ed07e39fdfc0"
+}

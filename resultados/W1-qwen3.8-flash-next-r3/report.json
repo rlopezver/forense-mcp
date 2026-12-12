@@ -1,0 +1,924 @@
+{
+  "summary": "La ventana de investigación (2026-10-22T10:46:51Z–10:49:44Z) corresponde al arranque en frío del host WS-LAB01 (Windows 11 build 26100, Secure Boot activo) y a su actividad normal de servicio: 147 creaciones de proceso, todas en la sesión de SYSTEM (LogonId 0x3e7), sin ningún inicio de sesión interactivo, de red o remoto. El único hecho relevante y no nativo del arranque es que entre 10:49:03Z y 10:49:41Z el servicio QEMU Guest Agent (C:\\Program Files\\Qemu-ga\\qemu-ga.exe, PID 0x948, LocalSystem) inyectó y ejecutó siete comandos de reconocimiento mediante gspawn-win64-helper.exe: whoami /all, ipconfig /all, systeminfo, mkdir en C:\\Users\\Public\\Documents\\Informes, escritura de resumen.txt, tasklist /v y reg query de la clave Run. Esa ejecución deja cero eventos de logon, lo que es la firma típica del canal guest-exec del agente (orden procedente del host hypervisor): puede ser automatización legítima de laboratorio o un actor que controla el host. No se observó persistencia, descarga, movimiento lateral, herramientas de credenciales ni borrado de logs, y Tamper Protection de Defender continúa activo.",
+  "findings": [
+    {
+      "statement": "La ventana abre con un arranque completo del sistema: System.evtx registra el evento 12 (inicio del SO, BuildVersion 26100, StartTime 2026-10-22 10:46:55) y 25 (BootMode/LoaderTime), seguidos de 6005/6013 (registro de eventos iniciado) y de la cadena de procesos de arranque smss.exe → csrss.exe → wininit.exe → services.exe → lsass.exe.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "System.evtx",
+          "record_id": 474,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 475,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 469,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 470,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2070,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2078,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "El arranque se produjo con Secure Boot activo (System.evtx 24709, IsSecureBootOn=True) y con los filtros de Windows Defender cargados (WdFilter, record 487), lo que reduce pero no elimina la probabilidad de manipulación de la cadena de arranque.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "System.evtx",
+          "record_id": 489,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "System.evtx",
+          "record_id": 487,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Las 147 creaciones de proceso de la ventana se ejecutaron bajo la sesión de SYSTEM (SubjectUserSid S-1-5-18, SubjectLogonId 0x00000000000003e7) y con nivel de obligatoriedad S-1-16-16384 (System); no hubo ninguna creación de proceso en contexto de un usuario local.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "No hubo interacción humana en la ventana: los únicos 4624 de tipo 2 (4 en total) corresponden a cuentas virtuales del sistema (Font Driver Host\\UMFD-0, UMFD-1 y Window Manager\\DWM-1 creadas por wininit.exe/winlogon.exe), y los 4648 son sus contrapartidas internas.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2102,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2104,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2114,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2115,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2101,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2103,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2113,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia: no se registró ningún inicio de sesión fallido en la ventana. count_events(Security.evtx, event_ids=[4625]) = 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4625] window=2026-10-22T10:46:51.171Z..10:49:44.800Z → count=0"
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia: no hubo inicios de sesión de red (tipo 3) ni remotos interactivos (tipo 10). count_events(Security.evtx, event_ids=[4624], LogonType=3) = 0 y count_events(Security.evtx, event_ids=[4624], LogonType=10) = 0, frente a 51 eventos 4624 totales (todos tipo 0/5 de servicios y 4 tipo 2 virtuales).",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4624] filters=[LogonType equals 3] → count=0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4624] filters=[LogonType equals 10] → count=0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4624] → count=51"
+        }
+      ]
+    },
+    {
+      "statement": "El servicio QEMU Guest Agent se inició normalmente desde el SCM a las 10:47:01.781Z: 4688 registra C:\\Program Files\\Qemu-ga\\qemu-ga.exe -d --retry-path con padre C:\\Windows\\System32\\services.exe y PID nuevo 0x948.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Configuración: el servicio QEMU Guest Agent está instalado como servicio de inicio automático (Start=2, Type=16) corriendo como LocalSystem, con ImagePath exactamente igual a la línea de comandos observada en el evento 4688, por lo que la ruta del binario es la esperada por el Registro y no hay discrepancia de imagen.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ObjectName",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "Start",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Hallazgo principal: entre 10:49:03.281Z y 10:49:41.233Z, qemu-ga.exe (PID padre 0x948) lanzó 7 procesos C:\\Program Files\\Qemu-ga\\gspawn-win64-helper.exe, cada uno con la misma firma de argumentos '8 9 z 4 6 - y y - -' seguida del comando a ejecutar; es el mecanismo guest-exec del agente QEMU.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2386,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2402,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2414,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2420,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2429,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2435,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Los binarios efectivamente ejecutados por ese canal fueron: whoami.exe /all (10:49:03.536Z), ipconfig.exe /all (10:49:09.169Z), systeminfo.exe (10:49:14.791Z), cmd.exe /c mkdir C:\\Users\\Public\\Documents\\Informes (10:49:24.424Z), cmd.exe /c \"echo Resumen trimestral de inventario> C:\\Users\\Public\\Documents\\Informes\\resumen.txt\" (10:49:30.034Z), tasklist.exe /v (10:49:35.658Z) y reg.exe query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run (10:49:41.277Z).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2388,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2416,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2437,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Secuencia de reconocimiento de host: identidad y privilegios (whoami /all), configuración de red (ipconfig /all), inventario del sistema (systeminfo), procesos en ejecución (tasklist /v) y enumeración de claves de persistencia (reg query ...\\CurrentVersion\\Run). Es un patrón coherente con Discovery (T1033/T1082/T1016/T1057) y Query Registry (T1012) ejecutado con privilegios SYSTEM.",
+      "kind": "interpretation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2388,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2437,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Lo sospechoso no es el contenido de los comandos (todos binarios legítimos de Windows y de bajo impacto: un mkdir y un echo en C:\\Users\\Public\\Documents) sino el canal y el contexto: ejecución como SYSTEM sin ninguna sesión de usuario asociada, originada en el agente de huésped, es decir, ordenada desde fuera del SO invitado (host hypervisor / canal virtio-serial).",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2435,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ObjectName",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "La explicación benigna es igualmente plausible: el entorno es una máquina virtual de laboratorio (WS-LAB01 en WORKGROUP, con QEMU Guest Agent, Spice Agent y Virtio-Win instalados) y los comandos son de inventario/telemetría con salida a una carpeta de \"Informes\"; la evidencia disponible no permite distinguir automatización autorizada de un actor que controle el host.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\spice-agent",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2238,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia de acciones ofensivas posteriores: en la ventana no se ejecutó powershell/pwsh, certutil, rundll32, wmic, schtasks, curl, wevtutil, vssadmin, msbuild, ni ningún 'net user'; y ningún proceso se creó desde rutas de perfil de usuario o ProgramData. Consultas count_events(Security.evtx, 4688, NewProcessName contains {powershell|certutil|rundll32|wmic|schtasks|curl|wevtutil|vssadmin|msbuild}) = 0 cada una; NewProcessName contains '\\Users\\' = 0; NewProcessName contains 'ProgramData' = 0; CommandLine contains 'net user' = 0; CommandLine contains '-EncodedCommand' = 0.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'powershell' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'certutil' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'rundll32' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'wmic' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'schtasks' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'curl' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'wevtutil' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'vssadmin' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'msbuild' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains '\\Users\\' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 NewProcessName contains 'ProgramData' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 CommandLine contains 'net user' → 0"
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 CommandLine contains '-EncodedCommand' → 0"
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia de cambios de persistencia por servicios, tareas o cuentas: count_events(Security.evtx, event_ids=[4697,4698,4720,4728,4732,4740,4726]) = 0 (ningún servicio nuevo creado, ninguna tarea nueva registrada, ninguna cuenta creada/eliminada, ningún miembro añadido a grupos, ninguna cuenta bloqueada).",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[4697,4698,4720,4728,4732,4740,4726] → count=0"
+        }
+      ]
+    },
+    {
+      "statement": "Los 9 eventos 4702 (actualización de tarea programada) de la ventana afectan exclusivamente a tareas integradas de Microsoft (\\Microsoft\\Windows\\WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan y Schedule Work, SoftwareProtectionPlatform\\SvcRestartTask), con acciones conocidas (rundll32 PcaSvc.dll, usoclient.exe StartScan/StartWork) y descriptores SY/BA; es comportamiento normal de arranque, no persistencia maliciosa.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2268,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2277,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2359,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2367,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2427,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Configuración de persistencia limpia: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run contiene un único valor, SecurityHealth = %windir%\\system32\\SecurityHealthSystray.exe, y su última escritura es 2024-04-01T07:28:55.569Z, muy anterior a la ventana; RunOnce está vacío. La ejecución de 'reg.exe query ...\\Run' por qemu-ga fue solo lectura y no modificó la clave.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "SecurityHealth",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Otros puntos de inicialización habituales sin manipulación: Winlogon\\Shell=explorer.exe y Userinit=C:\\WINDOWS\\system32\\userinit.exe,; AppInit_DLLs vacío con LoadAppInit_DLLs=0; Session Manager\\BootExecute='autocheck autochk *'. Ningún valor Debugger en las subclaves IFEO inspeccionadas (LSASS.exe solo AuditLevel, mshta.exe solo MitigationOptions, svchost.exe solo MinimumStackCommitInBytes, notepad.exe solo UseFilter).",
+      "kind": "configuration",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "Shell",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "Userinit",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows",
+          "value": "AppInit_DLLs",
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Control\\Session Manager",
+          "value": "BootExecute",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\LSASS.exe",
+          "value": "AuditLevel",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\mshta.exe",
+          "value": "MitigationOptions",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Defensa antimalware operativa durante la ventana: se iniciaron MpDefenderCoreService.exe, MsMpEng.exe y NisSrv.exe, MsMpEng lanzó MpCmdRun.exe SignatureUpdate, y la clave HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Features mantiene TamperProtection=1 (última escritura 10:47:06Z, dentro de la ventana) sin exclusiones personalizadas relevantes. No hay indicios de desactivación de seguridad.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2233,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2288,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2278,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+          "value": "TamperProtection",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia de borrado o fallo del registro de seguridad: count_events(Security.evtx, event_ids=[1102,104,1100,1104,1105]) = 0 en la ventana; las pistas de auditoría no se borraron durante el periodo investigado.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=Security.evtx event_ids=[1102,104,1100,1104,1105] → count=0"
+        }
+      ]
+    },
+    {
+      "statement": "Ausencia de actividad PowerShell: PowerShell-Operational.evtx no contiene ningún evento (ni 4104 de script block) dentro de la ventana. count_events(PowerShell-Operational.evtx) = 0 y count_events(PowerShell-Operational.evtx, event_ids=[4104]) = 0. Encaja con que la ejecución se hiciera por cmd/binarios nativos y no por PowerShell.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=PowerShell-Operational.evtx → count=0 (fuera de la ventana hay 9 eventos 4104)"
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events file=PowerShell-Operational.evtx event_ids=[4104] → count=0"
+        }
+      ]
+    },
+    {
+      "statement": "Anomalía menor: vdservice.exe (Spice Agent) relanzó vdagent.exe 11 veces en intervalos de ~3 segundos entre 10:47:02.052Z y 10:47:32.665Z, y luego cesó. Es un bucle de re-lanzamiento transitorio tras el arranque; no hay evidencia de causa ni de impacto.",
+      "kind": "observed_event",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2274,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2324,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\spice-agent",
+          "value": "ImagePath",
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Configuración residual a vigilar (no es un evento de la ventana): Winlogon conserva DefaultUserName=labadmin y LastUsedUsername=labadmin con AutoAdminLogon=0, y la SAM tiene las cuentas Administrator, labadmin, DefaultAccount, Guest y WDAGUtilityAccount con última escritura 2026-10-21T16:45:03Z, antes de la ventana. Ninguna de esas cuentas inició sesión durante la ventana (count_events 4688/4672 con SubjectUserName que contenga 'labadmin' = 0).",
+      "kind": "configuration",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "DefaultUserName",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "value": "LastUsedUsername",
+          "count_query": null
+        },
+        {
+          "file": "SAM",
+          "record_id": null,
+          "key": "SAM\\SAM\\Domains\\Account\\Users\\Names",
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx 4688 SubjectUserName contains 'labadmin' → 0; query_events Security.evtx 4672 SubjectUserName contains 'labadmin' → total 0"
+        }
+      ]
+    },
+    {
+      "statement": "Limitación crítica del canal: la ejecución vía guest-exec del QEMU Guest Agent no genera eventos 4624/4648 ni 4625, por lo que la ausencia de logon no es evidencia de que nadie accediera a la máquina; la única trazas son los 4688 con padre gspawn-win64-helper.exe. El origen de las órdenes (qué usuario o proceso del host hypervisor las emitió) queda fuera del alcance de estas evidencias.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4624] filters=[LogonType equals 3] → 0"
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: no es posible verificar la integridad de los binarios implicados (qemu-ga.exe, gspawn-win64-helper.exe, whoami.exe, etc.) porque solo hay registros y colmenas; no hay MFT, ni hashes de archivos, ni Sysmon. Que la ruta coincida con ImagePath del Registro no prueba que el contenido del ejecutable sea legítimo.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": "ImagePath",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación de alcance temporal: Security.evtx contiene 930 entradas fuera de la ventana de investigación y PowerShell-Operational 9; lo afirmado aquí solo cubre 2026-10-22T10:46:51.171Z–10:49:44.800Z. No se puede saber qué ocurrió antes del arranque (p. ej. cómo se instaló qemu-ga, cuya clave de servicio tiene última escritura 2026-10-21T15:18:29Z) ni qué ocurrió tras la recolección.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2067,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SYSTEM",
+          "record_id": null,
+          "key": "HKLM\\SYSTEM\\ControlSet001\\Services\\QEMU-GA",
+          "value": null,
+          "count_query": null
+        }
+      ]
+    },
+    {
+      "statement": "Limitación: no se dispone de la salida de los comandos ejecutados (whoami /all, systeminfo, tasklist /v, reg query) ni del contenido real de C:\\Users\\Public\\Documents\\Informes\\resumen.txt; el único contenido conocido es el literal del comando echo. Tampoco hay visibilidad de red (ni conexiones, ni proxy, ni DNS) en estas fuentes.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2422,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "¿Quién o qué emitió las órdenes guest-exec desde el host hypervisor (libvirt/QEMU, herramienta de automatización, pipeline de laboratorio)? Se requieren los logs del host y del canal virtio-serial, ajenos a esta evidencia.",
+    "¿La ejecución de qemu-ga con privilegios SYSTEM está autorizada y documentada en la política del laboratorio WS-LAB01? ¿Se puede deshabilitar la capacidad guest-exec (allow-rpcs) si no es necesaria?",
+    "¿Qué devolvieron whoami /all, systeminfo, tasklist /v y reg query ...\\Run, y se exfiltró esa salida? No hay eventos de red ni Sysmon que lo aclaren.",
+    "¿Por qué se creó C:\\Users\\Public\\Documents\\Informes y su resumen.txt: es el destino esperado de una tarea de inventario legítima o un staging de bajo perfil? Interesa el contenido y los timestamps del sistema de archivos.",
+    "¿Qué ocurrió en las 930 entradas de Security.evtx anteriores a la ventana, en particular la instalación del servicio QEMU-GA (2026-10-21T15:18:29Z) y la escritura de la SAM (2026-10-21T16:45:03Z)?",
+    "¿Por qué vdservice.exe relanzó vdagent.exe 11 veces en 30 segundos (crash-loop del Spice Agent o comportamiento normal de la build instalada)?",
+    "¿Existen otros hosts del mismo clúster hypervisor con ejecuciones guest-exec equivalentes en la misma franja horaria (correlación para descartar una campaña de reconocimiento generalizada)?"
+  ]
+}

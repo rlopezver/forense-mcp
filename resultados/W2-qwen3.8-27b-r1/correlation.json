@@ -1,0 +1,138 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Implantación de persistencia y ejecución de binario renombrado vía agente de invitado QEMU",
+      "findings": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:50:21: Inicio del servicio qemu-ga.exe (PID 0x0000000000000c2c) por services.exe.",
+        "10:52:23: Ejecución de 'cmd.exe /c mkdir C:\\ProgramData\\LabSync' como SYSTEM vía qemu-ga.exe.",
+        "10:52:29: Ejecución de 'cmd.exe /c copy /y C:\\Windows\\System32\\whoami.exe C:\\ProgramData\\LabSync\\labsync.exe' como SYSTEM.",
+        "10:52:34: Ejecución de 'reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabSync ...' como SYSTEM.",
+        "10:52:40: Ejecución de 'reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabHelper ...' como SYSTEM.",
+        "10:52:46: Ejecución de C:\\ProgramData\\LabSync\\labsync.exe como SYSTEM.",
+        "Estado final: La clave Run contiene los valores LabSync y LabHelper. No se observa ejecución de helper.exe ni procesos hijos de labsync.exe en la ventana."
+      ],
+      "assessment": "Interpretación: La secuencia de eventos muestra una implantación de persistencia coordinada a través del canal de gestión del hipervisor (qemu-ga.exe). El actor (interno al host) crea un directorio, copia un binario legítimo de Windows renombrándolo, establece dos entradas de persistencia en el Registro (una de las cuales apunta a un binario 'helper.exe' que no se observa creado ni ejecutado en la ventana) y ejecuta el binario implantado. Aunque el nombre 'LabSync' y el entorno de laboratorio sugieren la posibilidad de un ejercicio legítimo, la técnica utilizada (persistencia vía Run desde el canal de gestión) es consistente con una actividad maliciosa o de prueba de concepto de alto privilegio. La ausencia de red o sistema de archivos impide determinar la naturaleza final del binario.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    10
+  ],
+  "open_questions": [
+    "¿Quién o qué emitió los comandos a qemu-ga.exe desde el hipervisor (host, orquestación del laboratorio o un atacante con acceso al canal de gestión)?",
+    "¿Existe C:\\ProgramData\\LabSync\\helper.exe en disco y qué contiene? No hay eventos de creación de archivo en estas evidencias.",
+    "¿Qué hace labsync.exe al ejecutarse (red, archivos, procesos hijos)? No se observaron hijos en la ventana, pero la ejecución terminó antes del fin de la recolección.",
+    "¿Se trata de un ejercicio de laboratorio legítimo (nombre 'LabSync', entorno QEMU/SPICE) o de una implantación real de persistencia? Se necesita correlacionar con la política del laboratorio y con el hash del binario.",
+    "¿Hubo actividad similar en arranques anteriores (fuera de la ventana de investigación)?"
+  ]
+}

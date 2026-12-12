@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Observability check for one scenario run, with tools independent of the prototype (EvtxECmd and RECmd).
+
+Usage: m5-scenario-check RUN_DIR
+Writes RUN_DIR/analysis/ (EvtxECmd and RECmd CSVs) and RUN_DIR/observability.md:
+  1. for each action, the 4688 process-creation events inside its time window (did the action leave a trace?);
+  2. every Security event ID inside the scenario window, collection footprint excluded, with key fields;
+  3. the Run values in the SOFTWARE hive, with the key's last-write time;
+  4. local accounts in the SAM hive.
+"""
+import csv, json, ntpath, os, re, subprocess, sys
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+RECMD_BATCH = "/opt/dfir/eztools/RECmd/RECmd/BatchExamples/SoftwareASEPs.reb"
+SAM_BATCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "SAM-accounts.reb")
+SLACK = timedelta(seconds=2)
+csv.field_size_limit(1 << 30)
+
+
+def ts(s):
+    """EvtxECmd/RECmd timestamps ('2026-10-22 10:52:01.1234567') and runner timestamps (ISO, Z) as UTC datetimes."""
+    s = s.replace("T", " ").rstrip("Z")
+    if "." in s:
+        head, frac = s.split(".", 1)
+        s = f"{head}.{frac[:6]}"
+    return datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+
+
+def new_process(e):
+    """NewProcessName from EvtxECmd's ExecutableInfo ('%NewProcessName% %CommandLine%'): up to the first .exe."""
+    m = re.match(r"(.+?\.exe)\b", e.get("ExecutableInfo", ""), re.I)
+    return m.group(1) if m else ""
+
+
+def hms(t):
+    return t.strftime("%H:%M:%S.%f")[:-3]
+
+
+def rows(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def tool(*argv):
+    r = subprocess.run(argv, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"{argv[0]} failed:\n{r.stdout[-2000:]}{r.stderr[-2000:]}")
+
+
+def main():
+    run = os.path.abspath(sys.argv[1])
+    ev, an = os.path.join(run, "evidence"), os.path.join(run, "analysis")
+    os.makedirs(an, exist_ok=True)
+    meta = json.load(open(os.path.join(run, "run.json")))
+    actions = [json.loads(l) for l in open(os.path.join(run, "actions.jsonl"))]
+    collection = [json.loads(l) for l in open(os.path.join(run, "collection.jsonl"))]
+    offset = timedelta(milliseconds=(meta["clock_offset_ms_before"] + meta["clock_offset_ms_after"]) / 2)
+
+    tool("evtxecmd", "-d", ev, "--csv", an, "--csvf", "evtx.csv")
+    tool("recmd", "-f", os.path.join(ev, "SOFTWARE"), "--bn", RECMD_BATCH, "--csv", an, "--csvf", "software_aseps.csv")
+    tool("recmd", "-f", os.path.join(ev, "SAM"), "--bn", SAM_BATCH, "--csv", an, "--csvf", "sam_names.csv")
+    events = rows(os.path.join(an, "evtx.csv"))
+    for e in events:
+        e["_t"] = ts(e["TimeCreated"])
+
+    # Host times are shifted into guest-clock time, which is what the event timestamps use.
+    window = lambda r: (ts(r["host_start_utc"]) + offset - SLACK, ts(r["host_end_utc"]) + offset + SLACK)
+    first, last = window(actions[0])[0], window(actions[-1])[1] + timedelta(seconds=5)
+    collect_start = window(collection[0])[0]
+    out = [f"# Observability: {meta['scenario']} ({meta['title']})", "",
+           f"Run `{os.path.basename(run)}`; baseline `{meta['baseline_sha256'][:16]}…`; "
+           f"guest clock offset {meta['clock_offset_ms_before']} / {meta['clock_offset_ms_after']} ms (before/after).",
+           f"Scenario window (guest clock): {first:%H:%M:%S} – {last:%H:%M:%S} UTC; collection starts {collect_start:%H:%M:%S}.",
+           "", "## 1. Actions and their process-creation events (4688)", "",
+           "| Action | Command | Exit | 4688 matches | Parent | Subject |", "|---|---|---|---|---|---|"]
+    for r in actions:
+        lo, hi = window(r)
+        exe = ntpath.basename(r["argv"][0]).lower()
+        # The process itself, not qemu-ga's gspawn-win64-helper.exe, whose command line repeats the target's.
+        hits = [e for e in events if e["EventId"] == "4688" and lo <= e["_t"] <= hi
+                and ntpath.basename(new_process(e)).lower() == exe]
+        cmd = " ".join(r["argv"])
+        out.append(f"| {r['id']} | `{cmd[:90]}` | {r['exit_code']} | "
+                   + (", ".join(hms(h["_t"]) for h in hits) or "**none**") + " | "
+                   + (ntpath.basename(hits[0].get("PayloadData1", "").replace("Parent process: ", "")) if hits else "")
+                   + " | " + (hits[0].get("UserName", "") if hits else "") + " |")
+
+    inside = [e for e in events if first <= e["_t"] <= last and e["_t"] < collect_start]
+    out += ["", "## 2. Every event inside the scenario window (collection excluded)", "",
+            "| Channel | Event ID | Count | Description |", "|---|---|---|---|"]
+    for (ch, eid), n in sorted(Counter((e["Channel"], e["EventId"]) for e in inside).items()):
+        desc = next((e.get("MapDescription", "") for e in inside if e["Channel"] == ch and e["EventId"] == eid), "")
+        out.append(f"| {ch} | {eid} | {n} | {desc} |")
+    out += ["", "### Detail (non-4688/4689 Security events)", ""]
+    for e in inside:
+        if e["Channel"] == "Security" and e["EventId"] not in ("4688", "4689"):
+            fields = " · ".join(v for k in ("UserName", "PayloadData1", "PayloadData2", "PayloadData3", "PayloadData4",
+                                            "PayloadData5", "PayloadData6") if (v := e.get(k, "")))
+            out.append(f"- `{hms(e['_t'])}` **{e['EventId']}** {e.get('MapDescription', '')}: {fields}")
+
+    out += ["", "## 3. Run values in the SOFTWARE hive (RECmd SoftwareASEPs)", "",
+            "| Key | Value | Data | Key last write (UTC) |", "|---|---|---|---|"]
+    for r in rows(os.path.join(an, "software_aseps.csv")):
+        if r.get("KeyPath", "").lower().endswith(("\\run", "\\runonce")):
+            out.append(f"| {r['KeyPath']} | {r.get('ValueName', '')} | {r.get('ValueData', '')} | "
+                       f"{r.get('LastWriteTimestamp', '')} |")
+    # RECmd also recovers deleted keys from hive slack; a deleted account must never be reported as existing.
+    out += ["", "## 4. Local accounts in the SAM hive (Users\\Names)", "",
+            "| Account | Deleted (recovered from slack) | Key last write (UTC) |", "|---|---|---|"]
+    seen = set()
+    for r in rows(os.path.join(an, "sam_names.csv")):
+        name = r.get("KeyPath", "").split("\\")[-1]
+        if name in ("Names", "") or name in seen:
+            continue
+        seen.add(name)
+        out.append(f"| `{name}` | {r.get('Deleted', '?')} | {r.get('LastWriteTimestamp', '')[:19]} |")
+    with open(os.path.join(run, "observability.md"), "w") as f:
+        f.write("\n".join(out) + "\n")
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

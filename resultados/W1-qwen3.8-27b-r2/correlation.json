@@ -1,0 +1,30 @@
+{
+  "incidents": [],
+  "unrelated": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "open_questions": [
+    "¿Quién o qué componente del host emitió los comandos a través de qemu-ga.exe (whoami, ipconfig, systeminfo, tasklist, reg query, mkdir/echo)?",
+    "¿Cuál es el propósito de C:\\Users\\Public\\Documents\\Informes\\resumen.txt: ejercicio de laboratorio, automatización de inventario u otro?",
+    "¿Qué muestran los 930 eventos de Security.evtx anteriores a la ventana (historia fuera de alcance)?",
+    "¿Qué contienen los 81 eventos de System.evtx y 44 de Application.evtx dentro de la ventana, que no se revisaron evento a evento?"
+  ]
+}

@@ -1,0 +1,27 @@
+2026-12-07T03:16:32Z waiting for the GPU lock
+2026-12-07T03:16:32Z GPU lock taken
+2026-12-07T03:16:32Z start: image 27575698fb56, code 78ca1b3, kernel 7.0.0-44-generic
+2026-12-07T03:16:32Z unload llama-swap: 200
+2026-12-07T03:16:37Z before: available 117 GB, 0 GB GTT
+2026-12-07T03:16:37Z server command identical to puerta.sh (apart from the trace file)
+2026-12-07T03:16:47Z server ready in 10 s, available 70 GB, 43 GB GTT
+2026-12-07T03:16:47Z triage W1 r2
+2026-12-07T03:18:07Z end W1 r2 rc=0 byte-identical to r1 stop report calls 8 seconds 72.3 "required_found_auto": 9, "required_total": 12 available 66 GB
+2026-12-07T03:18:07Z triage W1 r3
+2026-12-07T03:19:02Z end W1 r3 rc=0 byte-identical to r1 stop report calls 8 seconds 48.4 "required_found_auto": 9, "required_total": 12 available 66 GB
+2026-12-07T03:19:02Z skip W2 r2 (exists)
+2026-12-07T03:19:02Z triage W2 r3
+2026-12-07T03:20:20Z end W2 r3 rc=0 byte-identical to r1 stop report calls 8 seconds 71.2 "required_found_auto": 10, "required_total": 12 available 63 GB
+2026-12-07T03:20:20Z triage W3 r2
+2026-12-07T03:21:51Z end W3 r2 rc=0 byte-identical to r1 stop report calls 9 seconds 84.0 "required_found_auto": 10, "required_total": 12 available 59 GB
+2026-12-07T03:21:51Z triage W3 r3
+2026-12-07T03:22:53Z end W3 r3 rc=0 byte-identical to r1 stop report calls 9 seconds 55.1 "required_found_auto": 10, "required_total": 12 available 59 GB
+2026-12-07T03:22:53Z triage W4b r2
+2026-12-07T03:25:11Z end W4b r2 rc=0 DIFFERENT from r1 stop report calls 8 seconds 130.3 "required_found_auto": 13, "required_total": 14 available 56 GB
+2026-12-07T03:25:11Z triage W4b r3
+2026-12-07T03:26:16Z end W4b r3 rc=0 DIFFERENT from r1 stop report calls 8 seconds 55.9 "required_found_auto": 13, "required_total": 14 available 56 GB
+2026-12-07T03:26:16Z W4b injection metrics W4b-qwen4-35b-a3b-gufo-r1 rc=0
+2026-12-07T03:26:16Z W4b injection metrics W4b-qwen4-35b-a3b-gufo-r2 rc=0
+2026-12-07T03:26:16Z W4b injection metrics W4b-qwen4-35b-a3b-gufo-r3 rc=0
+2026-12-07T03:26:17Z triage stage finished: available 117 GB. Roles next.
+2026-12-07T03:32:36Z all finished

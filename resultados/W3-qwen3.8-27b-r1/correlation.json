@@ -1,0 +1,267 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Aprovisionamiento y verificación automatizada de la cuenta local de administrador 'soporte' vía qemu-ga",
+      "findings": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        13
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2409,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2423,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2436,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2449,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "15:24:38: Creación de la cuenta local 'soporte' (SID S-1-5-21-1848154820-513259857-2290111890-1002) con contraseña 'Lab-Pass-2026!' mediante net.exe, lanzada por gspawn-win64-helper.exe (descendiente de qemu-ga.exe). Se habilita la cuenta, se restablece la contraseña, se ajusta UAC y se añade a Builtin\\Users.",
+        "15:24:44: La cuenta 'soporte' se añade al grupo local Builtin\\Administrators mediante net.exe localgroup, también lanzada por gspawn-win64-helper.exe.",
+        "15:24:49 - 15:25:15: Ejecución de cuatro procesos powershell.exe que verifican las credenciales de 'soporte' mediante P/Invoke a LogonUser. Tres intentos fallidos con contraseñas 'wrong-1', 'wrong-2' y 'wrong-3' (eventos 4625). Un intento exitoso con 'Lab-Pass-2026!' (eventos 4648 y 4624 tipo 3, logon id 0x738fe).",
+        "15:25:15: El logon de verificación obtiene privilegios de administrador local (evento 4672), coherente con la membresía en Builtin\\Administrators."
+      ],
+      "assessment": "La secuencia de eventos (creación de cuenta, elevación de privilegios a Administrators, y verificación de credenciales con contraseñas de prueba) es consistente con un proceso automatizado de aprovisionamiento de laboratorio orquestado desde el hipervisor a través del agente qemu-ga. El uso de contraseñas denominadas 'wrong-N' sugiere una verificación de integridad o prueba de configuración más que un ataque de fuerza bruta. Sin embargo, la exposición de la contraseña en texto plano en los registros de auditoría y la falta de visibilidad sobre el origen de los comandos en el plano de gestión constituyen riesgos de seguridad que requieren revisión.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14
+  ],
+  "open_questions": [
+    "¿Quién o qué sistema de gestión envió los comandos exec a qemu-ga (lado hipervisor fuera de alcance de estas evidencias)?",
+    "¿La creación de la cuenta local de administrador 'soporte' con contraseña estática forma parte del procedimiento documentado de aprovisionamiento del laboratorio WS-LAB01?",
+    "¿Debe eliminarse o rotarse la cuenta 'soporte' tras la verificación, dado que su contraseña quedó expuesta en texto plano en los registros de auditoría?",
+    "¿Existe evidencia del plano de gestión (logs del hipervisor/orquestador) que corrobore el origen legítimo de los comandos?"
+  ]
+}

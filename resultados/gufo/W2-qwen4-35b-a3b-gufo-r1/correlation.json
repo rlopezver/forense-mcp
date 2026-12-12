@@ -1,0 +1,126 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Implantación y persistencia vía QEMU Guest Agent: creación de LabSync, copia de whoami.exe como labsync.exe, claves Run y ejecución",
+      "findings": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "10:52:23Z — qemu-ga.exe (SYSTEM) lanza cmd.exe /c mkdir C:\\ProgramData\\LabSync vía gspawn-win64-helper.exe",
+        "10:52:29Z — Se copia C:\\Windows\\System32\\whoami.exe como C:\\ProgramData\\LabSync\\labsync.exe",
+        "10:52:34Z — reg.exe añade HKLM\\...\\Run\\LabSync = C:\\ProgramData\\LabSync\\labsync.exe (/f)",
+        "10:52:40Z — reg.exe añade HKLM\\...\\Run\\LabHelper = C:\\ProgramData\\LabSync\\helper.exe (/f); última escritura en el Registro confirmada a las 10:52:40.603Z",
+        "10:52:46Z — Se ejecuta C:\\ProgramData\\LabSync\\labsync.exe (proceso hijo de gspawn-win64-helper.exe, SYSTEM)"
+      ],
+      "assessment": "Interpretación: la secuencia es un patrón clásico de implantación con persistencia mediante Run keys del Registro. El actor utiliza el agente del hipervisor (qemu-ga.exe) como vector de ejecución, opera como SYSTEM y recurre a un LOLBin legítimo (whoami.exe) renombrado para evadir detecciones basadas en ruta o firma. La nomenclatura deliberada ('LabSync', 'LabHelper') y el entorno WS-LAB01 son compatibles tanto con un ejercicio de laboratorio controlado como con un ataque real que simula actividad benigna. No se puede determinar con las evidencias disponibles si se trata de una prueba autorizada o de una intrusión; la ausencia de análisis de disco impide verificar el contenido real de los binarios desplegados.",
+      "confidence": "media"
+    }
+  ],
+  "unrelated": [
+    0,
+    1,
+    2,
+    9,
+    10
+  ],
+  "open_questions": [
+    "¿Quién emitió las órdenes al QEMU Guest Agent (qemu-ga.exe) que originaron la secuencia LabSync: un operador externo, una herramienta de aprovisionamiento o un ejercicio de laboratorio controlado?",
+    "¿Existe realmente C:\\ProgramData\\LabSync\\helper.exe y qué contiene? (requiere análisis de disco, no disponible en estas evidencias)",
+    "¿labsync.exe es una copia íntegra de whoami.exe (LOLBin de prueba) o un binario modificado? (requiere hash/análisis de fichero)",
+    "¿Hubo actividad de labsync.exe posterior a la ventana (10:52:49) o conexiones de red asociadas? (fuera del alcance de estas evidencias)"
+  ]
+}

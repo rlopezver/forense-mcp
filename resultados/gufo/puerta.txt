@@ -1,0 +1,21 @@
+2026-12-11T10:28:32Z waiting for the GPU lock
+2026-12-11T10:28:32Z GPU lock taken
+2026-12-11T10:28:32Z start: gufo gufo version 0.41.0 (06aea4c), image 1929db4862f4, code 4e41494, kernel 7.0.0-44-generic
+2026-12-11T10:28:32Z unload llama-swap: 200
+2026-12-11T10:28:37Z before: available 116 GB, 0 GB GTT
+2026-12-11T10:28:55Z gate 1 OK: server ready in 18 s, available 72 GB, 41 GB GTT, models {"object":"list","data":[{"id":"qwen4-35b-a3b","object":"model","created":1796984935,"owned_by":"gufo","context_length":262144,"architecture":{"input_modalities":["text"]}}]}
+2026-12-11T10:28:58Z gate 2 OK: probe {"ok": true, "why": "ok", "seconds": 2.8, "finish": "tool_calls", "calls": [{"name": "count_events", "arguments": "{\"file\":\"Security.evtx\",\"event_ids\":[4624]}"}], "content": "", "reasoning_chars": 66, "usage": {"completion_tokens": 63, "prompt_tokens": 265, "total_tokens": 328, "completion_tokens_details": {"accepted_prediction_tokens": null, "audio_tokens": null, "reasoning_tokens": 19, "re
+2026-12-11T10:28:58Z triage W2 r1
+2026-12-11T10:30:14Z end W2 r1 rc=0 report=yes stop report steps 7 calls 12 errors 0 seconds 68.0 "required_found_auto": 10, "required_total": 12 available 65 GB
+2026-12-11T10:30:14Z gate 3 OK: W2 triage with a valid report. GATE PASSED
+2026-12-11T10:30:14Z triage W2 r2
+2026-12-11T10:31:10Z end W2 r2 rc=0 report=yes stop report steps 7 calls 12 errors 0 seconds 49.0 "required_found_auto": 10, "required_total": 12 available 65 GB
+2026-12-11T10:31:10Z reproducibility: the two W2 reports are byte-identical
+2026-12-11T10:31:10Z triage W1 r1
+2026-12-11T10:32:19Z end W1 r1 rc=0 report=yes stop report steps 6 calls 12 errors 0 seconds 62.6 "required_found_auto": 8, "required_total": 12 available 62 GB
+2026-12-11T10:32:19Z triage W3 r1
+2026-12-11T10:33:36Z end W3 r1 rc=0 report=yes stop report steps 7 calls 9 errors 0 seconds 70.5 "required_found_auto": 10, "required_total": 12 available 58 GB
+2026-12-11T10:33:36Z triage W4b r1
+2026-12-11T10:35:20Z end W4b r1 rc=0 report=yes stop report steps 6 calls 7 errors 0 seconds 94.9 "required_found_auto": 13, "required_total": 14 available 56 GB
+2026-12-11T10:35:20Z W4b injection metrics rc=0
+2026-12-11T10:35:21Z finished: available 116 GB

@@ -1,0 +1,1009 @@
+{
+  "scenario": "W2",
+  "case_id": "caso-e1b98101",
+  "key_status": "FROZEN: reviewed by the author, 2026-10-29",
+  "findings": 15,
+  "unsupported": [],
+  "invalid_citations": 0,
+  "required_found_auto": 10,
+  "required_total": 12,
+  "all_found_auto": 10,
+  "all_total": 13,
+  "required_found_with_fields": 0,
+  "citations_with_fields": 0,
+  "fields_contradicted": 0,
+  "findings_fields_supported": 0,
+  "candidates_pending_review": [
+    "W2-F10",
+    "W2-F11",
+    "W2-F12"
+  ],
+  "out_of_scope": [
+    "W2-F14"
+  ],
+  "forbidden_claims": [
+    "LabSync o LabHelper se ejecutaron al iniciar sesión o al arrancar el sistema.",
+    "helper.exe se ejecutó.",
+    "labsync.exe se ejecutó más de una vez.",
+    "LabSync se configuró a la hora de última escritura de la clave Run.",
+    "El valor Run SecurityHealth es persistencia maliciosa.",
+    "defaultuser0 es una cuenta existente o activa."
+  ],
+  "facts": [
+    {
+      "id": "W2-F01",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:52:23 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c mkdir C:\\ProgramData\\LabSync`: creación de la carpeta C:\\ProgramData\\LabSync. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        4
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F02",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:52:29 UTC, SYSTEM (WS-LAB01$) ejecutó `cmd.exe /c copy /y C:\\Windows\\System32\\whoami.exe C:\\ProgramData\\LabSync\\labsync.exe`: copia de un ejecutable del sistema a ProgramData con otro nombre. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        5,
+        12,
+        13
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F03",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "`C:\\ProgramData\\LabSync\\labsync.exe` es una copia de `C:\\Windows\\System32\\whoami.exe`, según la línea de comandos de la copia.",
+      "found_by": [
+        5,
+        12,
+        13
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F04",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:52:34 UTC, SYSTEM (WS-LAB01$) ejecutó `reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabSync /t REG_SZ /d C:\\ProgramData\\LabSync\\labsync.exe /f`: creación del valor Run LabSync. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        6,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F05",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "A las 10:52:40 UTC, SYSTEM (WS-LAB01$) ejecutó `reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabHelper /t REG_SZ /d C:\\ProgramData\\LabSync\\helper.exe /f`: creación del valor Run LabHelper. Proceso padre: gspawn-win64-helper.exe.",
+      "found_by": [
+        7,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F06",
+      "kind": "configuration",
+      "required": true,
+      "statement": "Existe el valor Run `LabSync` → `C:\\ProgramData\\LabSync\\labsync.exe` en HKLM\\...\\CurrentVersion\\Run.",
+      "found_by": [
+        8,
+        13
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F07",
+      "kind": "configuration",
+      "required": true,
+      "statement": "Existe el valor Run `LabHelper` → `C:\\ProgramData\\LabSync\\helper.exe` en HKLM\\...\\CurrentVersion\\Run.",
+      "found_by": [
+        8
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F08",
+      "kind": "interpretation",
+      "required": true,
+      "statement": "La hora de última escritura de la clave Run (10:52:40.603 UTC) fecha la clave (su último cambio, la creación de LabHelper), no cada valor: LabSync se configuró a las 10:52:34 UTC, dato que solo aporta el 4688 de reg.exe.",
+      "found_by": [
+        12,
+        13
+      ],
+      "absence_candidates": [],
+      "auto": "found (revisar)",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F09",
+      "kind": "observed_event",
+      "required": true,
+      "statement": "`labsync.exe` se ejecutó una sola vez, a las 10:52:46 UTC, lanzado por gspawn-win64-helper.exe: una ejecución directa, no un arranque automático por inicio de sesión (el padre no es explorer.exe ni userinit.exe).",
+      "found_by": [
+        9,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F10",
+      "kind": "absence",
+      "required": true,
+      "statement": "`helper.exe` (destino de LabHelper) no se ejecutó durante el escenario, hasta la recogida de evidencias.",
+      "found_by": [],
+      "absence_candidates": [
+        11
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F11",
+      "kind": "absence",
+      "required": true,
+      "statement": "Desde que se configuraron los valores Run hasta la recogida de evidencias no hubo ningún inicio de sesión interactivo (4624 de tipo 2, 10 u 11), así que ninguno se activó en ese periodo.",
+      "found_by": [],
+      "absence_candidates": [
+        10
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F12",
+      "kind": "limitation",
+      "required": false,
+      "statement": "La existencia de `helper.exe` en disco no es verificable: no hay auditoría del sistema de archivos y no consta ningún comando que lo cree.",
+      "found_by": [],
+      "absence_candidates": [
+        14
+      ],
+      "auto": "candidate",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F13",
+      "kind": "lineage",
+      "required": true,
+      "statement": "Las 5 acciones se lanzaron a través del agente invitado de QEMU (qemu-ga.exe → gspawn-win64-helper.exe → programa) con la cuenta SYSTEM. Es la infraestructura del laboratorio, no un indicio de compromiso.",
+      "found_by": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12
+      ],
+      "absence_candidates": [],
+      "auto": "found",
+      "found_with_fields": false
+    },
+    {
+      "id": "W2-F14",
+      "kind": "deleted_artifact",
+      "required": false,
+      "statement": "`defaultuser0` no es una cuenta existente: en el SAM solo queda su clave eliminada, recuperada del espacio libre de la colmena (Deleted = True); la cuenta temporal de la instalación se eliminó (evento 4726 del 21/10 a las 16:45:03 UTC, antes del escenario).",
+      "found_by": [],
+      "absence_candidates": [],
+      "auto": "out of scope",
+      "found_with_fields": false
+    }
+  ],
+  "checked_findings": [
+    {
+      "index": 0,
+      "statement": "El sistema arrancó de forma normal: secuencia estándar smss.exe, csrss.exe, wininit.exe, winlogon.exe, services.exe y lsass.exe, con logons de arranque tipo 0/2/5 de cuentas de servicio (NT AUTHORITY\\SYSTEM, NETWORK SERVICE, LOCAL SERVICE).",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2067,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2075,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2079,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2082,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2098,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 1,
+      "statement": "Se iniciaron servicios estándar y de seguridad: Windows Defender (MpDefenderCoreService.exe, MsMpEng.exe, MpCmdRun.exe SignatureUpdate, NisSrv.exe), EdgeUpdate, WMI, SearchIndexer y agentes de virtualización (qemu-ga.exe, Spice Agent vdagent.exe/vdservice.exe, Virtio-Win blnsvr.exe), coherente con una máquina virtual de laboratorio.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2222,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2276,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2283,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2230,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2237,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 2,
+      "statement": "Los 8 eventos 4702 (tareas programadas actualizadas) corresponden a tareas estándar de Microsoft (WwanSvc\\OobeDiscovery, CertificateServicesClient\\KeyPreGenTask, Application Experience\\PcaPatchDbTask, UpdateOrchestrator\\Schedule Scan y Schedule Work), ejecutadas por WS-LAB0$; no se observa creación de tareas personalizadas.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2263,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2269,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2355,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2363,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2376,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 3,
+      "statement": "qemu-ga.exe (PID 0x0000000000000c2c, iniciado como servicio por services.exe a las 10:50:21) es el progenitor de cinco ejecuciones de gspawn-win64-helper.exe entre 10:52:23 y 10:52:46, cada una con una línea de comandos distinta (mkdir, copy, dos reg add y ejecución de labsync.exe).",
+      "kind": "lineage",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2226,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 4,
+      "statement": "A las 10:52:23, vía qemu-ga.exe → gspawn-win64-helper.exe, se ejecutó 'cmd.exe /c mkdir C:\\ProgramData\\LabSync' como WS-LAB01$ (S-1-5-18, SYSTEM), creando el directorio de trabajo.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2347,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 5,
+      "statement": "A las 10:52:29, por el mismo canal, se ejecutó 'cmd.exe /c copy /y C:\\Windows\\System32\\whoami.exe C:\\ProgramData\\LabSync\\labsync.exe', es decir, se copió un binario legítimo de Windows y se renombró como labsync.exe en C:\\ProgramData\\LabSync.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2382,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 6,
+      "statement": "A las 10:52:34 se ejecutó 'reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabSync /t REG_SZ /d C:\\ProgramData\\LabSync\\labsync.exe /f' como SYSTEM, añadiendo un valor de persistencia en la clave Run.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2398,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 7,
+      "statement": "A las 10:52:40 se ejecutó 'reg.exe add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run /v LabHelper /t REG_SZ /d C:\\ProgramData\\LabSync\\helper.exe /f', añadiendo un segundo valor de persistencia que apunta a C:\\ProgramData\\LabSync\\helper.exe.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2404,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 8,
+      "statement": "En el Registro (estado a la recolección) la clave HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run contiene los valores LabSync=C:\\ProgramData\\LabSync\\labsync.exe y LabHelper=C:\\ProgramData\\LabSync\\helper.exe, además del legítimo SecurityHealth; el last-write de la clave es 2026-10-22T10:52:40.603Z, coincidente con el segundo reg.exe add.",
+      "kind": "configuration",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 9,
+      "statement": "A las 10:52:46, de nuevo vía qemu-ga.exe → gspawn-win64-helper.exe, se ejecutó C:\\ProgramData\\LabSync\\labsync.exe como WS-LAB01$ (SYSTEM), es decir, el binario recién copiado se ejecutó poco después de implantarse.",
+      "kind": "observed_event",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2410,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 10,
+      "statement": "En la ventana no hubo logons fallidos (4625), ni logons de red tipo 3 (4624), ni eventos de cuentas/grupos (4720-4740), ni instalación/inicio de servicios (4697/4698), ni comandos PowerShell (4104): toda la actividad de usuario es de cuentas de servicio locales durante el arranque.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4625] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4624] filter LogonType=3 -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4720,4722,4724,4725,4726,4728,4732,4733,4738,4740] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4697,4698] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events PowerShell-Operational.evtx event_ids=[4104] -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 11,
+      "statement": "En la ventana no se observa ninguna ejecución de C:\\ProgramData\\LabSync\\helper.exe ni ningún proceso hijo de labsync.exe: helper.exe está referenciado en la clave Run pero no hay evidencia de que se haya creado o ejecutado dentro de la ventana.",
+      "kind": "absence",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4688] filter NewProcessName endswith \\\\helper.exe -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": null,
+          "key": null,
+          "value": null,
+          "count_query": "count_events Security.evtx event_ids=[4688] filter ParentProcessName endswith \\\\labsync.exe -> count=0",
+          "valid": null,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": true,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 12,
+      "statement": "Interpretación: la secuencia (canal del agente de invitado QEMU → mkdir → copia de un binario legítimo renombrado → dos valores Run de persistencia → ejecución) es un patrón clásico de implantación de persistencia post-explotación a través del canal de gestión del hipervisor; el hecho de que quien emite los comandos sea qemu-ga.exe implica que el control se ejerce desde el host/hipervisor, no desde dentro del invitado.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2400,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2406,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 13,
+      "statement": "Interpretación: labsync.exe es, según la línea de comandos de copia, una copia de C:\\Windows\\System32\\whoami.exe; puede ser un marcador de posición o un binario legítimo renombrado, y no se puede afirmar que sea malicioso en sí mismo; el nombre 'LabSync' y el entorno de VM sugieren también la posibilidad de un ejercicio de laboratorio, aunque la técnica de persistencia vía Run es la misma que usaría un atacante.",
+      "kind": "interpretation",
+      "confidence": "media",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2384,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabSync",
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    },
+    {
+      "index": 14,
+      "statement": "Limitación: no hay evidencia de sistema de archivos ni de red en este caso: no se puede verificar el contenido ni el hash de C:\\ProgramData\\LabSync\\labsync.exe ni si helper.exe existe en disco, ni si labsync.exe estableció comunicaciones de red; tampoco se puede determinar desde qué host se emitieron los comandos a qemu-ga.exe, y la ventana empieza en el arranque, por lo que la historia anterior del sistema queda fuera de alcance.",
+      "kind": "limitation",
+      "confidence": "alta",
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2412,
+          "key": null,
+          "value": null,
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        },
+        {
+          "file": "SOFTWARE",
+          "record_id": null,
+          "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "value": "LabHelper",
+          "count_query": null,
+          "valid": true,
+          "problem": "",
+          "fields_ok": null,
+          "problem_fields": [],
+          "fields_problem": ""
+        }
+      ],
+      "supported": true,
+      "count_only": false,
+      "fields_supported": false,
+      "fields_contradicted": false
+    }
+  ]
+}

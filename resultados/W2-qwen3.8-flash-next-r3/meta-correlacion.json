@@ -1,0 +1,17 @@
+{
+  "role": "correlacion",
+  "model": "qwen3.8-flash-next:nothink",
+  "seed": 7,
+  "temperature": 0,
+  "prompt_sha256": "b7d6b3ac5f9164bcab4dfaa1755e0f3908e32d54052600c2bebd8503d06683c2",
+  "seconds": 106.6,
+  "steps": 2,
+  "prompt_tokens": 22055,
+  "completion_tokens": 4020,
+  "repairs": 1,
+  "stop": "ok",
+  "problems": [
+    "I1: cita que ningún hallazgo del triaje cita: {'file': 'Application.evtx', 'record_id': None, 'key': None, 'value': None, 'count_query': 'count_events Application.evtx event_ids=[1116,1117,1118,1119,2001,2003,3002] → 0'}"
+  ],
+  "trace_head": "b88d2d6fd313087ee9e3842a34c1bed95c5e3555fb60493e2d89cf442ebf41c7"
+}

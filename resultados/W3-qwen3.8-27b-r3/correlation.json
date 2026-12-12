@@ -1,0 +1,230 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Creación y verificación automatizada de la cuenta local de administrador 'soporte' mediante el agente QEMU",
+      "findings": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2333,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2341,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2390,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2392,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2394,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2395,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2411,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2425,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2438,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2451,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 28,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 34,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 40,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "PowerShell-Operational.evtx",
+          "record_id": 46,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2418,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2431,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2444,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2458,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2459,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2460,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "15:24:38Z: Ejecución de 'net.exe user soporte Lab-Pass-2026! /add' por gspawn-win64-helper.exe (padre de qemu-ga.exe), creando la cuenta 'soporte' y fijando su contraseña.",
+        "15:24:44Z: Ejecución de 'net.exe localgroup Administrators soporte /add' por gspawn-win64-helper.exe, añadiendo la cuenta 'soporte' al grupo Builtin\\Administrators.",
+        "15:24:49Z - 15:25:15Z: Ejecución de PowerShell por gspawn-win64-helper.exe que realiza 4 llamadas a LogonUser: 3 fracasos con contraseñas incorrectas ('wrong-1', 'wrong-2', 'wrong-3') y 1 éxito con la contraseña real ('Lab-Pass-2026!'), obteniendo privilegios especiales (SeDebugPrivilege)."
+      ],
+      "assessment": "Interpretación: La secuencia de eventos indica un aprovisionamiento automatizado de una cuenta de administrador local ('soporte') mediante el agente de invitado QEMU. La verificación de la contraseña mediante intentos fallidos previos al éxito sugiere una comprobación programática de la credencial recién establecida. Aunque el patrón es consistente con tareas de laboratorio, la exposición de la contraseña en texto plano en la línea de comandos y la concesión de privilegios de administrador constituyen una vulnerabilidad de seguridad significativa.",
+      "confidence": "alta"
+    }
+  ],
+  "unrelated": [
+    0,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    13
+  ],
+  "open_questions": [
+    "¿Quién o qué emitió los comandos a través del agente QEMU (qemu-ga) desde el host, y está documentado como parte del aprovisionamiento del laboratorio?",
+    "¿Se usó la cuenta 'soporte' (ahora miembro de Builtin\\Administrators) para iniciar sesión interactivamente o ejecutar acciones después del fin de la ventana (15:25:19Z)?",
+    "¿La contraseña 'Lab-Pass-2026!' se reutiliza en otros equipos del laboratorio y debe rotarse por estar expuesta en los registros?",
+    "¿Existe justificación para que 'soporte' sea administrador local, o bastaba un usuario estándar (Builtin\\Users)?"
+  ]
+}

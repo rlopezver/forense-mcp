@@ -1,0 +1,145 @@
+{
+  "incidents": [
+    {
+      "id": "I1",
+      "title": "Posible actividad maliciosa relacionada con la creación y configuración de la cuenta de usuario local 'soporte'",
+      "findings": [
+        2,
+        3
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2338,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2339,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2335,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2340,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2342,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2343,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "Creación de la cuenta de usuario local 'soporte' (record_id 2338)",
+        "Asignación de la cuenta 'soporte' al grupo WS-LAB01\\None (record_id 2339)",
+        "Ejecución de comandos 'net.exe' y 'net1.exe' para crear la cuenta 'soporte' con contraseña 'Lab-Pass-2026!' y comentario descriptivo (record_id 2335, 2337)",
+        "Habilitación de la cuenta 'soporte' (record_id 2340)",
+        "Cambio de contraseña de la cuenta 'soporte' (record_id 2342)",
+        "Agregación de la cuenta 'soporte' a grupos locales y globales (record_id 2343)"
+      ],
+      "assessment": "La creación de la cuenta de usuario local 'soporte' con una contraseña extremadamente descriptiva ('Lab-Pass-2026!') y su posterior habilitación, cambio de contraseña y asignación a grupos locales y globales sugieren una posible actividad maliciosa. La ejecución de comandos 'net.exe' y 'net1.exe' por parte del usuario WS-LAB01$ (una cuenta del sistema) es atípica y podría indicar un abuso de privilegios para crear cuentas con fines no autorizados. La ausencia de registros de autenticación remota (4624 tipo 10) y de eventos detallados de PowerShell (4103, 4104) en la ventana de investigación limita la capacidad de confirmar intenciones maliciosas, pero la coherencia y secuencia de los hallazgos sugieren un incidente de seguridad con alta probabilidad de ser malicioso.",
+      "confidence": "media"
+    },
+    {
+      "id": "I2",
+      "title": "Uso sospechoso de argumentos '-ForceV1' en procesos 'conhost.exe' durante la ventana de investigación",
+      "findings": [
+        0,
+        4
+      ],
+      "evidence": [
+        {
+          "file": "Security.evtx",
+          "record_id": 2179,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2186,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2236,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2247,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2334,
+          "key": null,
+          "value": null,
+          "count_query": null
+        },
+        {
+          "file": "Security.evtx",
+          "record_id": 2337,
+          "key": null,
+          "value": null,
+          "count_query": null
+        }
+      ],
+      "timeline": [
+        "Ejecución de procesos legítimos de Windows como Windows Defender (MpCmdRun.exe, MsMpEng.exe), Spice Agent (vdagent.exe), QEMU Guest Agent (qemu-ga.exe) y componentes del sistema (svchost.exe, services.exe, wininit.exe) (record_id 2179, 2186, 2236, 2247)",
+        "Uso de argumentos '-ForceV1' en procesos 'conhost.exe' (record_id 2334, 2337)"
+      ],
+      "assessment": "El uso de '-ForceV1' en 'conhost.exe' podría estar orientado a forzar la ejecución de scripts en PowerShell v1 para evitar el registro de actividades en versiones posteriores de PowerShell, lo que es una técnica común de evasión en entornos Windows. Sin embargo, sin registros detallados de PowerShell (4103, 4104) que confirmen la ejecución de scripts maliciosos, no se puede determinar con certeza la intención detrás de este uso. La evidencia sugiere un posible intento de evasión, pero la confianza en la malicia es baja debido a la falta de registros complementarios.",
+      "confidence": "baja"
+    }
+  ],
+  "unrelated": [
+    1,
+    5,
+    6,
+    7
+  ],
+  "open_questions": [
+    "¿Existe justificación legítima para la creación de la cuenta 'soporte' en el entorno? (No hay evidencia en los registros proporcionados que lo respalde).",
+    "¿Por qué el usuario WS-LAB01$ (una cuenta del sistema) ejecuta comandos de administración de usuarios como 'net.exe' y 'net1.exe'? (Esto es atípico y podría indicar abuso de privilegios).",
+    "¿Qué scripts o comandos se ejecutaron con '-ForceV1' en 'conhost.exe'? (No hay registros detallados de PowerShell en la ventana de investigación).",
+    "¿Hubo actividad de la cuenta 'soporte' después de su creación? (No hay eventos posteriores que lo respalden en los registros proporcionados).",
+    "¿Existen otros registros fuera de la ventana de investigación que puedan explicar la creación de la cuenta 'soporte'? (El last_write de la clave Run está fuera de la ventana).",
+    "¿Hay evidencia de persistencia en el sistema? (No hay registros de claves de inicio o tareas programadas fuera de la ventana)."
+  ]
+}
