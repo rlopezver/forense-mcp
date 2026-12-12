@@ -1,7 +1,7 @@
 [project]
 name = "forense-mcp"
 version = "0.1.0"
-description = "Servidor MCP para el triaje forense asistido por IA de registros EVTX y colmenas del Registro de Windows"
+description = "Servidor MCP para el triaje forense asistido por IA de registros EVTX y hives del Registro de Windows"
 requires-python = ">=3.14"
 dependencies = [
     "fastmcp>=4.1.3",

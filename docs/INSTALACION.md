@@ -1,6 +1,6 @@
 # Guía de instalación y ejecución
 
-Esta guía lleva el prototipo desde un equipo sin ninguna configuración previa hasta reproducir sus pruebas y sus resultados. Cada paso dice qué se espera ver. Se ha comprobado siguiéndola al pie de la letra en un contenedor Ubuntu 24.04 recién creado.
+Esta guía lleva el prototipo desde un equipo sin ninguna configuración previa hasta reproducir sus pruebas y sus resultados. Cada paso dice qué se espera ver.
 
 ## 0. Qué se puede reproducir y con qué
 
@@ -12,7 +12,7 @@ Esta guía lleva el prototipo desde un equipo sin ninguna configuración previa 
 | 6 | El servidor MCP consultado por un cliente | El archivo de evidencias |
 | 7 | Un triaje nuevo con un modelo local | Un servidor de modelos compatible con la API de OpenAI y *hardware* para el modelo |
 
-Los pasos 3 a 6 dan resultados idénticos en cualquier equipo. El paso 7 reproduce el procedimiento, pero no el texto exacto de los informes, que depende del modelo, de la compilación de llama.cpp y del *hardware* (anexo A de la memoria).
+Los pasos 3 a 6 permiten reproducir las pruebas y las puntuaciones publicadas en un equipo que cumpla los requisitos del paso 1. La reproducción se ha comprobado en un contenedor de Ubuntu 24.04 recién creado. El paso 7 reproduce el procedimiento, pero no el texto exacto de los informes, que depende del modelo, de la compilación de llama.cpp y del *hardware* (anexo A de la memoria).
 
 ## 1. Requisitos
 
@@ -28,17 +28,17 @@ Python no hace falta instalarlo aparte: uv descarga la versión que fija el proy
 
 ## 2. Descargar el proyecto e instalar las dependencias
 
-Desde el repositorio o desde el archivo `.zip` de la entrega, que contiene el mismo *commit*:
+Desde el repositorio, en la versión entregada, que lleva la etiqueta `pec3-final`, o desde el archivo `.zip` de la entrega, que contiene ese mismo *commit*:
 
 ```bash
-git clone https://github.com/rlopezver/forense-mcp forense-mcp        # o bien: unzip forense-mcp.zip
+git clone --branch pec3-final https://github.com/rlopezver/forense-mcp forense-mcp   # o bien: unzip forense-mcp.zip
 cd forense-mcp
 curl -LsSf https://astral.sh/uv/0.13.4/install.sh | sh
 source "$HOME/.local/bin/env"                     # pone uv en el PATH de esta terminal
 uv sync --frozen
 ```
 
-`uv sync --frozen` instala exactamente las versiones de `uv.lock`, sin resolver nada de nuevo. Termina con la lista de paquetes instalados.
+Con `--branch pec3-final` se obtiene siempre la versión entregada, aunque el repositorio cambie después. Git avisa de que la copia queda en estado *detached HEAD*, lo que es normal al clonar una etiqueta. `uv sync --frozen` instala exactamente las versiones de `uv.lock`, sin resolver nada de nuevo. Termina con la lista de paquetes instalados.
 
 ## 3. Pruebas sin evidencias
 
